@@ -10,7 +10,7 @@ import java.util.UUID
 interface MarketViewModule {
     val marketViewDomainModule: MarketViewDomainModule
 
-    fun createAuctionComponent(
+    fun buildAuctionComponent(
         playerUUID: UUID,
         isExpired: Boolean,
         targetPlayerUUID: UUID?
@@ -31,7 +31,7 @@ interface MarketViewModule {
             )
         }
 
-        override fun createAuctionComponent(
+        override fun buildAuctionComponent(
             playerUUID: UUID,
             isExpired: Boolean,
             targetPlayerUUID: UUID?

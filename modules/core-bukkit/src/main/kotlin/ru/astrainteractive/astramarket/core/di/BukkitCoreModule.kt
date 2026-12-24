@@ -32,7 +32,9 @@ import kotlin.time.Clock
 
 interface BukkitCoreModule : CoreModule {
 
+    val lifecycle: Lifecycle
     override val lifecyclePlugin: LifecyclePlugin
+    val yamlStringFormat: StringFormat
     val objectEncoder: ObjectEncoder
     val inventoryClickEventListener: EventListener
 
@@ -78,17 +80,17 @@ interface BukkitCoreModule : CoreModule {
         override val dispatchers = DefaultBukkitDispatchers(lifecyclePlugin)
 
         override val ioScope = CoroutineFeature
-            .Default(dispatchers.IO + SupervisorJob() + createCoroutineExceptionHandler())
+            .Default(dispatchers.IO + SupervisorJob() + buildCoroutineExceptionHandler())
             .withTimings()
 
         override val mainScope: CoroutineScope by lazy {
             CoroutineFeature
-                .Default(dispatchers.Main + SupervisorJob() + createCoroutineExceptionHandler())
+                .Default(dispatchers.Main + SupervisorJob() + buildCoroutineExceptionHandler())
                 .withTimings()
         }
 
         override val unconfinedScope: CoroutineScope = CoroutineFeature
-            .Default(dispatchers.Unconfined + SupervisorJob() + createCoroutineExceptionHandler())
+            .Default(dispatchers.Unconfined + SupervisorJob() + buildCoroutineExceptionHandler())
             .withTimings()
 
         override val economyProviderFactory: CurrencyEconomyProviderResolver = VaultCurrencyEconomyProviderResolver(
@@ -98,7 +100,7 @@ interface BukkitCoreModule : CoreModule {
         override val lifecycle: Lifecycle by lazy {
             Lifecycle.Lambda(
                 onEnable = {
-                    createBStats()
+                    buildBStats()
                     inventoryClickEventListener.onEnable(lifecyclePlugin)
                 },
                 onDisable = {
@@ -114,12 +116,12 @@ interface BukkitCoreModule : CoreModule {
         }
 
         @Suppress("MagicNumber")
-        private fun createBStats() = Metrics(lifecyclePlugin, 15771)
+        private fun buildBStats() = Metrics(lifecyclePlugin, 15771)
 
-        private fun createCoroutineExceptionHandler(): CoroutineExceptionHandler {
-            return CoroutineExceptionHandler { _, throwable ->
+        private fun buildCoroutineExceptionHandler(): CoroutineExceptionHandler {
+            return CoroutineExceptionHandler { _, t ->
                 val logger = JUtiltLogger("CoroutineExceptionHandler-AspeKt")
-                logger.error(throwable) { "Error happened inside global coroutine scope!" }
+                logger.error(t) { "Error happened inside global coroutine scope!" }
             }
         }
     }

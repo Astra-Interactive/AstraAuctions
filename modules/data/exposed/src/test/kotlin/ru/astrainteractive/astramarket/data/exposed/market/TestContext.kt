@@ -14,10 +14,7 @@ import kotlin.time.Duration
 
 internal class TestContext {
     private val tempDir = Files.createTempDirectory("astra-market-test").toFile()
-    val database = Database.connect(
-        url = "jdbc:h2:${tempDir.absolutePath}/test",
-        driver = "org.h2.Driver"
-    )
+    val database = Database.connect(url = "jdbc:h2:${tempDir.absolutePath}/test", driver = "org.h2.Driver")
     val marketRepository = ExposedMarketRepository(
         databaseFlow = flowOf(database),
         dispatchers = DefaultKotlinDispatchers

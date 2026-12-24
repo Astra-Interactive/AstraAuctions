@@ -17,7 +17,7 @@ internal class ReloadLiteralArgumentBuilder(
 ) {
     private val translation by translationKrate
 
-    fun create(): LiteralArgumentBuilder<Any> {
+    fun build(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("amarketreload") {
                 runs(commandExceptionHandler::onFailure) { ctx ->

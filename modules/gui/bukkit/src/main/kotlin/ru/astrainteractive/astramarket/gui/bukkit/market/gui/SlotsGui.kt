@@ -70,25 +70,16 @@ internal class SlotsGui(
     }
     override val childComponents = listOf(auctionComponent)
 
-    override val menuScope = CoroutineFeature
-        .Default(dispatchers.Main)
-        .withTimings()
+    override val menuScope = CoroutineFeature.Default(dispatchers.Main).withTimings()
 
     override val inventorySize: InventorySize = InventorySize.XL
 
-    private val inventoryMap by lazy {
-        auctionInventoryLayout(config.auction.useCompactDesign)
-    }
+    private val inventoryMap by lazy { auctionInventoryLayout(config.auction.useCompactDesign) }
 
-    private val paginator = DefaultPaginator(
-        maxItemsPerPage = inventoryMap.count(AuctionSlotKey.AUCTION_ITEM)
-    )
+    private val paginator = DefaultPaginator(maxItemsPerPage = inventoryMap.count(AuctionSlotKey.AUCTION_ITEM))
 
     private val borderButtons: List<InventorySlot>
-        get() = inventoryMap.mapSlotsNotNull(
-            key = AuctionSlotKey.BORDER,
-            transform = buttonContext::border
-        )
+        get() = inventoryMap.mapSlotsNotNull(key = AuctionSlotKey.BORDER, transform = buttonContext::border)
 
     private val nextPageButton: InventorySlot
         get() = buttonContext.nextPage(
@@ -148,11 +139,7 @@ internal class SlotsGui(
             return inventoryMap.mapSlotsNotNull(AuctionSlotKey.AUCTION_ITEM) { slotIndex ->
                 val index = paginator.context.indexOfSlot(itemIndex)
                 itemIndex++
-                val auctionItem = auctionComponent.model
-                    .value
-                    .items
-                    .getOrNull(index)
-                    ?: return@mapSlotsNotNull null
+                val auctionItem = auctionComponent.model.value.items.getOrNull(index) ?: return@mapSlotsNotNull null
                 val permissible = this@SlotsGui.inventoryOwner
                 buttonContext.expiredSlot(
                     auctionItem = auctionItem,

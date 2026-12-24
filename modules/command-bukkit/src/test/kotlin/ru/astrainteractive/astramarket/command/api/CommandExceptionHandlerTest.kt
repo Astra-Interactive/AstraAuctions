@@ -47,12 +47,8 @@ class CommandExceptionHandlerTest {
         return dispatcher.execute(input, Any())
     }
 
-    private fun executeFailing(failure: Throwable) {
-        val command = with(multiplatformCommand) {
-            command("fail") {
-                runs(handler::onFailure) { _ -> throw failure }
-            }
-        }
+    private fun executeFailing(t: Throwable) {
+        val command = with(multiplatformCommand) { command("fail") { runs(handler::onFailure) { _ -> throw t } } }
         execute(command, "fail")
     }
 
@@ -158,9 +154,7 @@ class CommandExceptionHandlerTest {
     @Test
     fun GIVEN_translations_reloaded_WHEN_command_fails_THEN_sender_reads_reloaded_text() {
         val reloadedText = LocalizedText.shared("Reloaded unexpected error")
-        translationKrate.save(
-            PluginTranslation(error = PluginTranslation.Error(unexpected = reloadedText))
-        )
+        translationKrate.save(PluginTranslation(error = PluginTranslation.Error(unexpected = reloadedText)))
 
         executeFailing(IllegalStateException("Database is closed"))
 

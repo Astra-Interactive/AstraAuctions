@@ -14,7 +14,7 @@ interface MarketRepository {
 
     suspend fun loadSlotsCreatedBefore(moment: Instant): Result<List<MarketSlot>>
 
-    suspend fun findSlot(id: Int): Result<MarketSlot?>
+    suspend fun loadSlot(id: Int): Result<MarketSlot?>
 
     suspend fun deleteSlot(marketSlot: MarketSlot): Result<Unit>
 

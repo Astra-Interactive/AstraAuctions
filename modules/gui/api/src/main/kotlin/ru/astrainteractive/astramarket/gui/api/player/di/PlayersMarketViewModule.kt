@@ -6,13 +6,13 @@ import ru.astrainteractive.astramarket.gui.api.player.component.DefaultPlayersMa
 import ru.astrainteractive.astramarket.gui.api.player.component.PlayersMarketComponent
 
 interface PlayersMarketViewModule {
-    fun createPlayersMarketComponent(isExpired: Boolean): PlayersMarketComponent
+    fun buildPlayersMarketComponent(isExpired: Boolean): PlayersMarketComponent
 
     class Default(
         private val coreModule: CoreModule,
         private val marketRepository: MarketRepository
     ) : PlayersMarketViewModule {
-        override fun createPlayersMarketComponent(isExpired: Boolean): PlayersMarketComponent {
+        override fun buildPlayersMarketComponent(isExpired: Boolean): PlayersMarketComponent {
             return DefaultPlayersMarketComponent(
                 marketRepository = marketRepository,
                 dispatchers = coreModule.dispatchers,

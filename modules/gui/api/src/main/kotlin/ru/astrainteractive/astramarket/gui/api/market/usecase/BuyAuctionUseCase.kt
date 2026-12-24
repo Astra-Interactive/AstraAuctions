@@ -33,7 +33,7 @@ class BuyAuctionUseCase(
         val ownerUUID = UUID.fromString(auction.minecraftUuid)
         val playerName = auctionsBridge.playerName(playerUUID)
         val ownerName = auctionsBridge.playerName(ownerUUID)
-        val storedAuction = marketRepository.findSlot(auction.id).getOrNull() ?: return false
+        val storedAuction = marketRepository.loadSlot(auction.id).getOrNull() ?: return false
         if (storedAuction.isOwnedBy(playerUUID)) {
             playerInteractionBridge.sendTranslationMessage(playerUUID) { translation.buy.ownLot }
             return false

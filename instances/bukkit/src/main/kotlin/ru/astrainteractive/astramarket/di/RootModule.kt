@@ -21,7 +21,6 @@ import ru.astrainteractive.astramarket.gui.bukkit.router.di.BukkitRouterModule
 import ru.astrainteractive.astramarket.service.di.WorkerModule
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
-import ru.astrainteractive.klibs.mikro.exposed.model.DatabaseConfiguration
 
 internal class RootModule(
     plugin: LifecyclePlugin
@@ -35,19 +34,14 @@ internal class RootModule(
         dispatchers = coreModule.dispatchers,
         yamlStringFormat = coreModule.yamlStringFormat,
         dataFolder = coreModule.lifecyclePlugin.dataFolder,
-        ioScope = coreModule.ioScope,
-        default = { DatabaseConfiguration.H2(plugin.dataFolder.resolve("database").absolutePath) }
+        ioScope = coreModule.ioScope
     )
 
     val marketViewModule: MarketViewModule = MarketViewModule.Default(
         coreModule = coreModule,
         marketRepository = exposedModule.marketRepository,
-        marketDataModule = BukkitMarketDataModule(
-            objectEncoder = coreModule.objectEncoder
-        ),
-        platformMarketDomainModule = BukkitMarketDomainModule(
-            objectEncoder = coreModule.objectEncoder,
-        )
+        marketDataModule = BukkitMarketDataModule(objectEncoder = coreModule.objectEncoder),
+        platformMarketDomainModule = BukkitMarketDomainModule(objectEncoder = coreModule.objectEncoder)
     )
 
     val playersMarketViewModule: PlayersMarketViewModule = PlayersMarketViewModule.Default(
@@ -67,10 +61,7 @@ internal class RootModule(
         objectEncoder = coreModule.objectEncoder,
         bukkitRouterModule = bukkitRouterModule,
         marketViewModule = marketViewModule,
-        commandRegistrarContext = PaperCommandRegistrarContext(
-            mainScope = coreModule.unconfinedScope,
-            plugin = plugin
-        ),
+        commandRegistrarContext = PaperCommandRegistrarContext(mainScope = coreModule.unconfinedScope, plugin = plugin),
     )
 
     val workerModule: WorkerModule = WorkerModule.Default(

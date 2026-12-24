@@ -9,8 +9,8 @@ import ru.astrainteractive.astralibs.menu.slot.setItemStack
 import ru.astrainteractive.astralibs.menu.slot.setOnClickListener
 import ru.astrainteractive.astramarket.data.dao.market.model.MarketSlot
 import ru.astrainteractive.astramarket.gui.bukkit.context.api.ButtonContext
-import ru.astrainteractive.astramarket.gui.bukkit.util.formatTime
 import ru.astrainteractive.astramarket.gui.bukkit.util.toItemStack
+import ru.astrainteractive.astramarket.gui.bukkit.util.toTimeAgoComponent
 import java.util.UUID
 
 @Suppress("LongParameterList")
@@ -44,11 +44,12 @@ internal fun ButtonContext.expiredSlot(
                 .takeIf(String::isNotEmpty)
                 ?: UUID.fromString(auctionItem.minecraftUuid)
                     .let(Bukkit::getOfflinePlayer)
-                    .name ?: "§kUNKNOWN"
+                    .name
+                ?: "§kUNKNOWN"
             pluginTranslation.menu.lot.seller(ownerName).toComponent(locale)
         }
         .addLore {
-            val time = clock.now().minus(auctionItem.time).formatTime(pluginTranslation.menu.timeAgo)
+            val time = clock.now().minus(auctionItem.time).toTimeAgoComponent(pluginTranslation.menu.timeAgo)
             pluginTranslation.menu.lot.listed(time).toComponent(locale)
         }
         .addLore {

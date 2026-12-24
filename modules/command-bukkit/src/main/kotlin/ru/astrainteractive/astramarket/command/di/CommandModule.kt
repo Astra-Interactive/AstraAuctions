@@ -46,8 +46,8 @@ interface CommandModule {
         )
 
         private val nodes = buildList {
-            addAll(auctionLiteralArgumentBuilder.create())
-            add(reloadLiteralArgumentBuilder.create())
+            addAll(auctionLiteralArgumentBuilder.build())
+            add(reloadLiteralArgumentBuilder.build())
         }
 
         override val lifecycle: Lifecycle by lazy {

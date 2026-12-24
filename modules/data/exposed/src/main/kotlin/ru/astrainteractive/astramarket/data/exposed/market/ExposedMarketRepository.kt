@@ -42,11 +42,11 @@ internal class ExposedMarketRepository(
                 }
             }
             Result.success(value)
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (throwable: Throwable) {
-            error(throwable) { "$tag: Error during execution" }
-            Result.failure(MarketStorageError.QueryFailed(throwable))
+        } catch (t: CancellationException) {
+            throw t
+        } catch (t: Throwable) {
+            error(t) { "$tag: Error during execution" }
+            Result.failure(MarketStorageError.QueryFailed(t))
         }
     }
 
@@ -119,8 +119,8 @@ internal class ExposedMarketRepository(
         }
     }
 
-    override suspend fun findSlot(id: Int): Result<MarketSlot?> {
-        return query("findSlot") {
+    override suspend fun loadSlot(id: Int): Result<MarketSlot?> {
+        return query("loadSlot") {
             AuctionTable.selectAll()
                 .where { AuctionTable.id.eq(id) }
                 .map(::toMarketSlot)

@@ -13,7 +13,6 @@ import ru.astrainteractive.astramarket.gui.bukkit.context.api.ButtonContext
 import ru.astrainteractive.astramarket.gui.bukkit.market.gui.SlotsGui
 import ru.astrainteractive.astramarket.gui.bukkit.player.gui.PlayersGui
 import ru.astrainteractive.klibs.mikro.core.util.tryCast
-import java.util.Locale
 
 internal class BukkitGuiRouter(
     private val coreModule: CoreModule,
@@ -22,17 +21,13 @@ internal class BukkitGuiRouter(
     private val playersMarketViewModule: PlayersMarketViewModule
 ) : GuiRouter {
 
-    private fun createButtonContext(locale: Locale): ButtonContext {
-        return ButtonContext.Default(
-            coreModule = coreModule,
-            objectEncoder = objectEncoder,
-            locale = locale
-        )
-    }
-
     override fun navigate(route: GuiRouter.Route) {
         coreModule.ioScope.launch(coreModule.dispatchers.Main) {
-            val buttonContext = createButtonContext(route.inventoryOwner.locale)
+            val buttonContext = ButtonContext.Default(
+                coreModule = coreModule,
+                objectEncoder = objectEncoder,
+                locale = route.inventoryOwner.locale
+            )
             val menu = when (route) {
                 is GuiRouter.Route.Slots -> {
                     SlotsGui(
@@ -42,7 +37,7 @@ internal class BukkitGuiRouter(
                         dispatchers = coreModule.dispatchers,
                         router = this@BukkitGuiRouter,
                         buttonContext = buttonContext,
-                        auctionComponent = marketViewModule.createAuctionComponent(
+                        auctionComponent = marketViewModule.buildAuctionComponent(
                             playerUUID = route.inventoryOwner.uuid,
                             isExpired = route.isExpired,
                             targetPlayerUUID = route.targetPlayerUUID
@@ -58,7 +53,7 @@ internal class BukkitGuiRouter(
                         dispatchers = coreModule.dispatchers,
                         router = this@BukkitGuiRouter,
                         buttonContext = buttonContext,
-                        playersMarketComponent = playersMarketViewModule.createPlayersMarketComponent(
+                        playersMarketComponent = playersMarketViewModule.buildPlayersMarketComponent(
                             isExpired = route.isExpired
                         )
                     )
