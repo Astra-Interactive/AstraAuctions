@@ -31,15 +31,16 @@ class ExposedModule(
     dispatchers: KotlinDispatchers,
     yamlStringFormat: StringFormat,
     dataFolder: File,
-    ioScope: CoroutineScope,
-    default: () -> DatabaseConfiguration,
+    ioScope: CoroutineScope
 ) {
+    private val defaultConfig = DatabaseConfig(DatabaseConfiguration.H2(dataFolder.resolve("database").absolutePath))
+
     private val dbConfig = DefaultMutableKrate(
-        factory = { DatabaseConfig(default.invoke()) },
+        factory = { defaultConfig },
         loader = {
             yamlStringFormat.parseOrWriteIntoDefault(
                 file = dataFolder.resolve("database.yaml"),
-                default = { DatabaseConfig(default.invoke()) }
+                default = { defaultConfig }
             )
         }
     ).asStateFlowMutableKrate()
@@ -67,9 +68,7 @@ class ExposedModule(
 
     @Suppress("TrivialLambdaReference")
     val lifecycle: Lifecycle by lazy {
-        Lifecycle.Lambda(
-            onReload = { dbConfig.getValue() }
-        )
+        Lifecycle.Lambda(onReload = { dbConfig.getValue() })
     }
 
     private fun databaseConfiguration(config: DatabaseConfig): DatabaseConfiguration {

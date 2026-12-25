@@ -3,6 +3,7 @@ package ru.astrainteractive.astramarket.core.settings.model
 import com.charleskorn.kaml.YamlComment
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import ru.astrainteractive.astramarket.core.economy.model.CurrencyId
 import kotlin.time.Duration.Companion.days
 
 @Serializable
@@ -33,7 +34,7 @@ data class PluginConfig(
         val maxTimeSeconds: Long = 7.days.inWholeMilliseconds, // 1*24*60*60*1000
         @SerialName("currency_id")
         @YamlComment("The vault id of currency you want to use")
-        val currencyId: String? = null
+        val currencyId: CurrencyId? = null
     )
 
     @Serializable

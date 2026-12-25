@@ -73,10 +73,6 @@ internal class DefaultAuctionComponent(
         sort()
     }
 
-    private suspend fun onExpiredAuctionClicked(auction: MarketSlot): Boolean {
-        return removeAuctionUseCase.invoke(auction, playerUUID)
-    }
-
     private suspend fun onAuctionClicked(
         auction: MarketSlot,
         clickType: AuctionComponent.ClickType
@@ -111,7 +107,7 @@ internal class DefaultAuctionComponent(
             val result = when (model.value.isExpired) {
                 true -> {
                     if (auction.minecraftUuid == playerUUID.toString()) {
-                        onExpiredAuctionClicked(auction)
+                        removeAuctionUseCase.invoke(auction, playerUUID)
                     } else {
                         onAuctionClicked(auction, clickType)
                     }

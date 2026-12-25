@@ -11,9 +11,7 @@ class BukkitMarketDataModule(
     objectEncoder: ObjectEncoder
 ) : MarketDataModule {
     override val auctionBridge: AuctionsBridge by lazy {
-        BukkitAuctionsBridge(
-            objectEncoder = objectEncoder,
-        )
+        BukkitAuctionsBridge(objectEncoder = objectEncoder)
     }
     override val playerInteractionBridge: PlayerInteractionBridge by lazy {
         BukkitPlayerInteractionBridge()

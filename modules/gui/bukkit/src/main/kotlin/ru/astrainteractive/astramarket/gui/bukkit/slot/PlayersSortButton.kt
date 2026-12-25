@@ -22,10 +22,7 @@ internal fun ButtonContext.playersSort(
         .setItemStack(config.buttons.sort.toItemStack())
         .setDisplayName(pluginTranslation.menu.sort.title.toComponent(locale))
         .apply {
-            listOf(
-                PlayerSort.Name(false),
-                PlayerSort.Auctions(false),
-            ).forEach { entry ->
+            listOf(PlayerSort.Name(false), PlayerSort.Auctions(false)).forEach { entry ->
                 addLore {
                     val isSelected = sortType::class == entry::class
                     sortOption(

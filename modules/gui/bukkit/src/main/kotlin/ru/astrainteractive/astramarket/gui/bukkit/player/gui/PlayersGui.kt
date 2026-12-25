@@ -55,18 +55,12 @@ internal class PlayersGui(
     override val inventorySize: InventorySize = InventorySize.XL
 
     override val childComponents = listOf(playersMarketComponent)
-    override val menuScope = CoroutineFeature
-        .Default(dispatchers.Main)
-        .withTimings()
-    private val inventoryMap by lazy {
-        auctionInventoryLayout(config.auction.useCompactDesign)
-    }
+    override val menuScope = CoroutineFeature.Default(dispatchers.Main).withTimings()
+    private val inventoryMap by lazy { auctionInventoryLayout(config.auction.useCompactDesign) }
 
     override val title: Component = translation.menu.title.toComponent(inventoryOwner.locale)
 
-    private val paginator = DefaultPaginator(
-        maxItemsPerPage = inventoryMap.count(AuctionSlotKey.AUCTION_ITEM)
-    )
+    private val paginator = DefaultPaginator(maxItemsPerPage = inventoryMap.count(AuctionSlotKey.AUCTION_ITEM))
 
     private val prevPageButton: InventorySlot
         get() = buttonContext.prevPage(
@@ -139,7 +133,8 @@ internal class PlayersGui(
                     .value
                     .playersAndSlots
                     .filter { playerAndSlots -> playerAndSlots.slots.any { slot -> slot.expired == isExpired } }
-                    .getOrNull(index) ?: return@mapSlotsNotNull null
+                    .getOrNull(index)
+                    ?: return@mapSlotsNotNull null
                 buttonContext.playerItem(
                     playerAndSlots = items,
                     index = slotIndex,

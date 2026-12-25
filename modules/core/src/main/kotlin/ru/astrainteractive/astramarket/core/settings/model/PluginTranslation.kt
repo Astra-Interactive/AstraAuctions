@@ -253,19 +253,13 @@ data class PluginTranslation(
             ru = "&#f55442Вы не владелец этого слота"
         ),
         @SerialName("removed")
-        val removed: LocalizedText = prefixed(
-            en = "&#f55442The lot is removed",
-            ru = "&#f55442Слот удалён"
-        )
+        val removed: LocalizedText = prefixed(en = "&#f55442The lot is removed", ru = "&#f55442Слот удалён")
     )
 
     @Serializable
     data class Expire(
         @SerialName("success")
-        val success: LocalizedText = prefixed(
-            en = "&#d6a213You expired the lot!",
-            ru = "&#d6a213Вы просрочили слот!"
-        ),
+        val success: LocalizedText = prefixed(en = "&#d6a213You expired the lot!", ru = "&#d6a213Вы просрочили слот!"),
         @SerialName("owner_notice")
         private val ownerNotice: LocalizedText = prefixed(
             en = "&#f55442Your lot %item% for %price% has just expired",
@@ -283,10 +277,7 @@ data class PluginTranslation(
     @Serializable
     data class Reload(
         @SerialName("started")
-        val started: LocalizedText = prefixed(
-            en = "&#dbbb18Reloading the plugin",
-            ru = "&#dbbb18Перезагрузка плагина"
-        ),
+        val started: LocalizedText = prefixed(en = "&#dbbb18Reloading the plugin", ru = "&#dbbb18Перезагрузка плагина"),
         @SerialName("completed")
         val completed: LocalizedText = prefixed(
             en = "&#42f596Reload complete",
@@ -307,30 +298,21 @@ data class PluginTranslation(
             ru = "&#f55442Эта команда только для игроков"
         ),
         @SerialName("wrong_usage")
-        val wrongUsage: LocalizedText = prefixed(
-            en = "&#f55442Wrong usage",
-            ru = "&#f55442Неверное использование"
-        ),
+        val wrongUsage: LocalizedText = prefixed(en = "&#f55442Wrong usage", ru = "&#f55442Неверное использование"),
         @SerialName("invalid_argument")
         val invalidArgument: LocalizedText = prefixed(
             en = "&#f55442Invalid argument value",
             ru = "&#f55442Неверное значение аргумента"
         ),
         @SerialName("player_not_found")
-        val playerNotFound: LocalizedText = prefixed(
-            en = "&#f55442Player not found",
-            ru = "&#f55442Игрок не найден"
-        ),
+        val playerNotFound: LocalizedText = prefixed(en = "&#f55442Player not found", ru = "&#f55442Игрок не найден"),
         @SerialName("inventory_full")
         val inventoryFull: LocalizedText = prefixed(
             en = "&#f55442Your inventory is full",
             ru = "&#f55442Инвентарь полон"
         ),
         @SerialName("database")
-        val database: LocalizedText = prefixed(
-            en = "&#f55442An error occurred",
-            ru = "&#f55442Произошла ошибка"
-        ),
+        val database: LocalizedText = prefixed(en = "&#f55442An error occurred", ru = "&#f55442Произошла ошибка"),
         @SerialName("unexpected")
         val unexpected: LocalizedText = prefixed(
             en = "&#f55442An unexpected error occurred",

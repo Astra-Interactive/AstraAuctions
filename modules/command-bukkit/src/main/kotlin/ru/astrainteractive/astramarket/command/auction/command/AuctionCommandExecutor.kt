@@ -39,10 +39,7 @@ internal class AuctionCommandExecutor(
             }
 
             is AuctionCommand.OpenPlayers -> {
-                val route = GuiRouter.Route.Players(
-                    inventoryOwner = input.player,
-                    isExpired = input.isExpired
-                )
+                val route = GuiRouter.Route.Players(inventoryOwner = input.player, isExpired = input.isExpired)
                 router.navigate(route)
             }
 
@@ -52,9 +49,7 @@ internal class AuctionCommandExecutor(
             ) {
                 val itemInstance = input.itemInstance
                 val calculatedAmount = max(min(itemInstance.amount, input.amount), 1)
-                val clonedItem = itemInstance.clone().apply {
-                    amount = calculatedAmount
-                }
+                val clonedItem = itemInstance.clone().apply { amount = calculatedAmount }
                 val encodedItem = runCatching { objectEncoder.toByteArray(clonedItem) }
                     .propagateCancellationException()
                     .onFailure { error { "#execute could not deserialize item" } }
@@ -79,10 +74,7 @@ internal class AuctionCommandExecutor(
                     expired = false,
                     minecraftUsername = input.player.name
                 )
-                val useCaseResult = createAuctionUseCase.invoke(
-                    marketSlot = marketSlot,
-                    playerUUID = input.player.uuid
-                )
+                val useCaseResult = createAuctionUseCase.invoke(marketSlot = marketSlot, playerUUID = input.player.uuid)
                 withContext(dispatchers.Main) {
                     if (useCaseResult) return@withContext
                     itemInstance.amount += calculatedAmount

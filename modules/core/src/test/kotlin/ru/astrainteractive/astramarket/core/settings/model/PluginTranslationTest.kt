@@ -50,10 +50,7 @@ class PluginTranslationTest {
 
     @Test
     fun GIVEN_item_name_with_click_tag_WHEN_auction_expires_THEN_message_has_no_click() {
-        val message = translation.expire.ownerNotice(
-            itemName = CLICK_ITEM_NAME,
-            price = 10
-        )
+        val message = translation.expire.ownerNotice(itemName = CLICK_ITEM_NAME, price = 10)
 
         assertEquals(emptyList(), clickEventsOf(message))
     }

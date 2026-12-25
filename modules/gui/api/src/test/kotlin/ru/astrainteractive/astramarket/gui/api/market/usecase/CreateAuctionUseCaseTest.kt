@@ -13,10 +13,7 @@ import kotlin.test.assertTrue
 
 class CreateAuctionUseCaseTest {
     private fun contextWith(config: PluginConfig = PluginConfig()): MarketTestContext {
-        return MarketTestContext(
-            config = config,
-            slots = emptyList()
-        )
+        return MarketTestContext(config = config, slots = emptyList())
     }
 
     private fun useCaseOf(context: MarketTestContext): CreateAuctionUseCase {

@@ -15,7 +15,7 @@ internal class AuctionLiteralArgumentBuilder(
 ) {
 
     @Suppress("LongMethod")
-    private fun create(alias: String): LiteralArgumentBuilder<*> {
+    private fun build(alias: String): LiteralArgumentBuilder<*> {
         return with(multiplatformCommand) {
             command(alias) {
                 literal("sell") {
@@ -31,7 +31,7 @@ internal class AuctionLiteralArgumentBuilder(
                                 val player = ctx.requirePlayer()
                                     .tryCast<BukkitOnlineKPlayer>()
                                     ?: error("Could not get bukkit player ")
-                                AuctionCommand.Sell(
+                                val command = AuctionCommand.Sell(
                                     player = player,
                                     itemInstance = player
                                         .instance
@@ -39,14 +39,15 @@ internal class AuctionLiteralArgumentBuilder(
                                         .itemInMainHand,
                                     amount = ctx.requireArgument(amountArg),
                                     price = ctx.requireArgument(priceArg)
-                                ).run(executor::execute)
+                                )
+                                executor.execute(command)
                             }
                         }
                         runs(commandExceptionHandler::onFailure) { ctx ->
                             val player = ctx.requirePlayer()
                                 .tryCast<BukkitOnlineKPlayer>()
                                 ?: error("Could not get bukkit player ")
-                            AuctionCommand.Sell(
+                            val command = AuctionCommand.Sell(
                                 player = player,
                                 itemInstance = player
                                     .instance
@@ -54,32 +55,32 @@ internal class AuctionLiteralArgumentBuilder(
                                     .itemInMainHand,
                                 amount = 1,
                                 price = ctx.requireArgument(priceArg)
-                            ).run(executor::execute)
+                            )
+                            executor.execute(command)
                         }
                     }
                 }
                 literal("players") {
                     runs(commandExceptionHandler::onFailure) { ctx ->
                         val player = ctx.requirePlayer()
-                        AuctionCommand.OpenPlayers(
-                            player = player,
-                            isExpired = false
-                        ).run(executor::execute)
+                        val command = AuctionCommand.OpenPlayers(player = player, isExpired = false)
+                        executor.execute(command)
                     }
                 }
                 runs(commandExceptionHandler::onFailure) { ctx ->
                     val player = ctx.requirePlayer()
-                    AuctionCommand.OpenSlots(
+                    val command = AuctionCommand.OpenSlots(
                         player = player,
                         isExpired = false,
                         targetPlayerUUID = null
-                    ).run(executor::execute)
+                    )
+                    executor.execute(command)
                 }
             }
         }
     }
 
-    fun create(): List<LiteralArgumentBuilder<*>> {
+    fun build(): List<LiteralArgumentBuilder<*>> {
         return listOf(
             "market",
             "ah",
@@ -87,6 +88,6 @@ internal class AuctionLiteralArgumentBuilder(
             "aauc",
             "amarket"
         )
-            .map(::create)
+            .map(::build)
     }
 }

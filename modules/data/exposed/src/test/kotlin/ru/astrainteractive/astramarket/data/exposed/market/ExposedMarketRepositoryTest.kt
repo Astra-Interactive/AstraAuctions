@@ -47,7 +47,7 @@ class ExposedMarketRepositoryTest {
                 val slot = createMarketSlot(price = 250.0f, username = "Trader")
                 val insertedId = marketRepository.insertSlot(slot).getOrThrow()
 
-                val retrieved = marketRepository.findSlot(insertedId).getOrThrow()
+                val retrieved = marketRepository.loadSlot(insertedId).getOrThrow()
 
                 assertNotNull(retrieved)
                 assertEquals(slot.price, retrieved.price)
@@ -61,7 +61,7 @@ class ExposedMarketRepositoryTest {
     fun GIVEN_non_existent_id_WHEN_get_slot_THEN_returns_no_slot(): TestResult {
         return runTest {
             withTestContext {
-                val retrieved = marketRepository.findSlot(99999).getOrThrow()
+                val retrieved = marketRepository.loadSlot(99999).getOrThrow()
 
                 assertNull(retrieved)
             }
@@ -101,7 +101,7 @@ class ExposedMarketRepositoryTest {
         return runTest {
             withTestContext {
                 val insertedId = marketRepository.insertSlot(createMarketSlot(expired = false)).getOrThrow()
-                val activeSlot = assertNotNull(marketRepository.findSlot(insertedId).getOrThrow())
+                val activeSlot = assertNotNull(marketRepository.loadSlot(insertedId).getOrThrow())
 
                 marketRepository.expireSlot(activeSlot).getOrThrow()
 
@@ -116,11 +116,11 @@ class ExposedMarketRepositoryTest {
         return runTest {
             withTestContext {
                 val insertedId = marketRepository.insertSlot(createMarketSlot()).getOrThrow()
-                val insertedSlot = assertNotNull(marketRepository.findSlot(insertedId).getOrThrow())
+                val insertedSlot = assertNotNull(marketRepository.loadSlot(insertedId).getOrThrow())
 
                 marketRepository.deleteSlot(insertedSlot).getOrThrow()
 
-                assertNull(marketRepository.findSlot(insertedId).getOrThrow())
+                assertNull(marketRepository.loadSlot(insertedId).getOrThrow())
                 assertTrue(
                     marketRepository.loadSlots(isExpired = false)
                         .getOrThrow()

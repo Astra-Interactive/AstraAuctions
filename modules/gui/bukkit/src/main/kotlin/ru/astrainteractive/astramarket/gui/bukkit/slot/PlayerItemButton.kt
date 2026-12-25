@@ -14,7 +14,7 @@ import ru.astrainteractive.astralibs.menu.slot.setOnClickListener
 import ru.astrainteractive.astramarket.data.dao.market.model.MarketSlot
 import ru.astrainteractive.astramarket.data.dao.market.model.PlayerAndSlots
 import ru.astrainteractive.astramarket.gui.bukkit.context.api.ButtonContext
-import ru.astrainteractive.astramarket.gui.bukkit.util.formatTime
+import ru.astrainteractive.astramarket.gui.bukkit.util.toTimeAgoComponent
 
 internal fun ButtonContext.playerItem(
     index: Int,
@@ -36,7 +36,8 @@ internal fun ButtonContext.playerItem(
                 .takeIf(String::isNotEmpty)
                 ?: playerAndSlots.minecraftUUID
                     .let(Bukkit::getOfflinePlayer)
-                    .name ?: "§kUNKNOWN"
+                    .name
+                ?: "§kUNKNOWN"
             displayName(Component.text(ownerName))
         }
         .addLore {
@@ -45,7 +46,7 @@ internal fun ButtonContext.playerItem(
         }
         .addLore {
             val latestTime = playerAndSlots.slots.maxOf(MarketSlot::time)
-            val time = clock.now().minus(latestTime).formatTime(pluginTranslation.menu.timeAgo)
+            val time = clock.now().minus(latestTime).toTimeAgoComponent(pluginTranslation.menu.timeAgo)
             pluginTranslation.menu.player.latestLot(time).toComponent(locale)
         }
         .setOnClickListener(click)

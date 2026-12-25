@@ -52,7 +52,7 @@ class FakeMarketRepository(
         }
     }
 
-    override suspend fun findSlot(id: Int): Result<MarketSlot?> {
+    override suspend fun loadSlot(id: Int): Result<MarketSlot?> {
         return respond(Operation.READ) { slotsById[id] }
     }
 
