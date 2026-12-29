@@ -7,6 +7,7 @@ plugins {
 
 dependencies {
     implementation(libs.klibs.kstorage)
+    compileOnly(libs.minecraft.itemsadder)
     compileOnly(libs.minecraft.paper.api)
     implementation(libs.klibs.mikro.core)
     implementation(libs.kotlin.coroutines.core)

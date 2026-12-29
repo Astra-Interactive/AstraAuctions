@@ -44,6 +44,7 @@ minecraft-forge-jarjar = "0.2.3" # https://github.com/MinecraftForge/JarJar
 minecraft-forgegradle = "7.0.40" # https://github.com/MinecraftForge/ForgeGradle
 minecraft-forgerenamer = "1.1.7" # https://github.com/MinecraftForge/renamer
 minecraft-forgeversion = "1.21.1-52.1.16" # https://github.com/MinecraftForge/MinecraftForge
+minecraft-itemsadder = "4.0.17" # https://github.com/LoneDev6/API-ItemsAdder
 minecraft-kyori = "4.26.1" # https://github.com/KyoriPowered/adventure - the one Paper ships, code compiled against 5.x fails on it
 minecraft-luckperms = "5.5" # https://github.com/LuckPerms/LuckPerms
 minecraft-mcprotocollib = "26.1-SNAPSHOT" # https://github.com/GeyserMC/MCProtocolLib
@@ -126,6 +127,7 @@ minecraft-fabric-loader = { module = "net.fabricmc:fabric-loader", version.ref =
 minecraft-fabric-mojang = { module = "com.mojang:minecraft", version.ref = "minecraft-mojang-version" }
 minecraft-forge-bus = { module = "net.minecraftforge:eventbus", version.ref = "minecraft-forge-bus" }
 minecraft-forgeversion = { module = "net.minecraftforge:forge", version.ref = "minecraft-forgeversion" }
+minecraft-itemsadder = { module = "beer.devs:itemsadder-api", version.ref = "minecraft-itemsadder" }
 minecraft-kyori-api = { module = "net.kyori:adventure-api", version.ref = "minecraft-kyori" }
 minecraft-kyori-gson = { module = "net.kyori:adventure-text-serializer-gson", version.ref = "minecraft-kyori" }
 minecraft-kyori-legacy = { module = "net.kyori:adventure-text-serializer-legacy", version.ref = "minecraft-kyori" }

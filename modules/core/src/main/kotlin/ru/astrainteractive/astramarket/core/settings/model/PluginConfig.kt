@@ -56,26 +56,37 @@ data class PluginConfig(
     @Serializable
     data class Buttons(
         @SerialName("back")
-        val back: Button = Button("REDSTONE_BLOCK"),
+        val back: Button = Button.Vanilla("REDSTONE_BLOCK"),
         @SerialName("previous")
-        val previous: Button = Button("ARROW"),
+        val previous: Button = Button.Vanilla("ARROW"),
         @SerialName("next")
-        val next: Button = Button("ARROW"),
+        val next: Button = Button.Vanilla("ARROW"),
         @SerialName("sort")
-        val sort: Button = Button("OBSERVER"),
+        val sort: Button = Button.Vanilla("OBSERVER"),
         @SerialName("aauc")
-        val filterExpired: Button = Button("COMPOSTER"),
+        val filterExpired: Button = Button.Vanilla("COMPOSTER"),
         @SerialName("border")
-        val border: Button = Button("BLACK_STAINED_GLASS_PANE"),
+        val border: Button = Button.Vanilla("BLACK_STAINED_GLASS_PANE"),
         @SerialName("players_slots")
-        val slotsType: Button = Button("SLIME_BLOCK")
+        val slotsType: Button = Button.Vanilla("SLIME_BLOCK")
     )
 
     @Serializable
-    data class Button(
+    sealed interface Button {
+        @Serializable
         @SerialName("material")
-        val material: String,
-        @SerialName("custom_model_data")
-        val customModelData: Int = 0
-    )
+        data class Vanilla(
+            @SerialName("material")
+            val material: String,
+            @SerialName("custom_model_data")
+            val customModelData: Int = 0
+        ) : Button
+
+        @Serializable
+        @SerialName("items_adder")
+        data class ItemsAdder(
+            @SerialName("namespace_id")
+            val namespaceId: ItemsAdderId
+        ) : Button
+    }
 }

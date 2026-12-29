@@ -8,16 +8,17 @@ import ru.astrainteractive.astralibs.menu.slot.setIndex
 import ru.astrainteractive.astralibs.menu.slot.setItemStack
 import ru.astrainteractive.astralibs.menu.slot.setOnClickListener
 import ru.astrainteractive.astramarket.gui.bukkit.context.api.ButtonContext
-import ru.astrainteractive.astramarket.gui.bukkit.util.toItemStack
+import ru.astrainteractive.astramarket.gui.bukkit.item.api.ButtonItemResolver
 
 internal fun ButtonContext.slotsType(
     index: Int,
+    buttonItemResolver: ButtonItemResolver,
     click: Click,
     isGroupedByPlayers: Boolean
 ): InventorySlot {
     return InventorySlot.Builder()
         .setIndex(index)
-        .setItemStack(config.buttons.slotsType.toItemStack())
+        .setItemStack(buttonItemResolver.resolve(config.buttons.slotsType))
         .setDisplayName(pluginTranslation.menu.display.title.toComponent(locale))
         .addLore {
             optionColor(isSelected = isGroupedByPlayers)
