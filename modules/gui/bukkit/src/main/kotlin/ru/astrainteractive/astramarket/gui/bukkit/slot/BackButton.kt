@@ -7,15 +7,16 @@ import ru.astrainteractive.astralibs.menu.slot.setIndex
 import ru.astrainteractive.astralibs.menu.slot.setItemStack
 import ru.astrainteractive.astralibs.menu.slot.setOnClickListener
 import ru.astrainteractive.astramarket.gui.bukkit.context.api.ButtonContext
-import ru.astrainteractive.astramarket.gui.bukkit.util.toItemStack
+import ru.astrainteractive.astramarket.gui.bukkit.item.api.ButtonItemResolver
 
 internal fun ButtonContext.back(
     index: Int,
+    buttonItemResolver: ButtonItemResolver,
     click: Click
 ): InventorySlot {
     return InventorySlot.Builder()
         .setIndex(index)
-        .setItemStack(config.buttons.back.toItemStack())
+        .setItemStack(buttonItemResolver.resolve(config.buttons.back))
         .editMeta { displayName(pluginTranslation.menu.back.toComponent(locale)) }
         .setOnClickListener(click)
         .build()

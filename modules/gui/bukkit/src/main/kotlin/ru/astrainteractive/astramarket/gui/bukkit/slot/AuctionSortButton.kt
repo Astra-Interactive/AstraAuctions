@@ -9,17 +9,18 @@ import ru.astrainteractive.astralibs.menu.slot.setItemStack
 import ru.astrainteractive.astralibs.menu.slot.setOnClickListener
 import ru.astrainteractive.astramarket.gui.api.market.model.AuctionSort
 import ru.astrainteractive.astramarket.gui.bukkit.context.api.ButtonContext
+import ru.astrainteractive.astramarket.gui.bukkit.item.api.ButtonItemResolver
 import ru.astrainteractive.astramarket.gui.bukkit.market.util.selectAuctionSortTranslation
-import ru.astrainteractive.astramarket.gui.bukkit.util.toItemStack
 
 internal fun ButtonContext.auctionSort(
     index: Int,
+    buttonItemResolver: ButtonItemResolver,
     sortType: AuctionSort,
     click: Click
 ): InventorySlot {
     return InventorySlot.Builder()
         .setIndex(index)
-        .setItemStack(config.buttons.sort.toItemStack())
+        .setItemStack(buttonItemResolver.resolve(config.buttons.sort))
         .setDisplayName(pluginTranslation.menu.sort.title.toComponent(locale))
         .apply {
             listOf(

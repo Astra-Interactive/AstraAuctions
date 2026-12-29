@@ -10,6 +10,7 @@ import ru.astrainteractive.astramarket.gui.api.market.di.MarketViewModule
 import ru.astrainteractive.astramarket.gui.api.player.di.PlayersMarketViewModule
 import ru.astrainteractive.astramarket.gui.api.router.api.GuiRouter
 import ru.astrainteractive.astramarket.gui.bukkit.context.api.ButtonContext
+import ru.astrainteractive.astramarket.gui.bukkit.item.api.ButtonItemResolver
 import ru.astrainteractive.astramarket.gui.bukkit.market.gui.SlotsGui
 import ru.astrainteractive.astramarket.gui.bukkit.player.gui.PlayersGui
 import ru.astrainteractive.klibs.mikro.core.util.tryCast
@@ -18,6 +19,7 @@ internal class BukkitGuiRouter(
     private val coreModule: CoreModule,
     private val marketViewModule: MarketViewModule,
     private val objectEncoder: ObjectEncoder,
+    private val buttonItemResolver: ButtonItemResolver,
     private val playersMarketViewModule: PlayersMarketViewModule
 ) : GuiRouter {
 
@@ -32,11 +34,10 @@ internal class BukkitGuiRouter(
                 is GuiRouter.Route.Slots -> {
                     SlotsGui(
                         inventoryOwner = route.inventoryOwner,
-                        configKrate = coreModule.configKrate,
-                        translationKrate = coreModule.pluginTranslationKrate,
                         dispatchers = coreModule.dispatchers,
                         router = this@BukkitGuiRouter,
                         buttonContext = buttonContext,
+                        buttonItemResolver = buttonItemResolver,
                         auctionComponent = marketViewModule.buildAuctionComponent(
                             playerUUID = route.inventoryOwner.uuid,
                             isExpired = route.isExpired,
@@ -48,11 +49,10 @@ internal class BukkitGuiRouter(
                 is GuiRouter.Route.Players -> {
                     PlayersGui(
                         inventoryOwner = route.inventoryOwner,
-                        configKrate = coreModule.configKrate,
-                        translationKrate = coreModule.pluginTranslationKrate,
                         dispatchers = coreModule.dispatchers,
                         router = this@BukkitGuiRouter,
                         buttonContext = buttonContext,
+                        buttonItemResolver = buttonItemResolver,
                         playersMarketComponent = playersMarketViewModule.buildPlayersMarketComponent(
                             isExpired = route.isExpired
                         )

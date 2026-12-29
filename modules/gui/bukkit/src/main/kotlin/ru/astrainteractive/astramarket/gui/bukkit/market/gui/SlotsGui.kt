@@ -24,12 +24,11 @@ import ru.astrainteractive.astralibs.menu.paginator.model.isFirstPage
 import ru.astrainteractive.astralibs.menu.paginator.model.isLastPage
 import ru.astrainteractive.astralibs.menu.slot.InventorySlot
 import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
-import ru.astrainteractive.astramarket.core.settings.model.PluginConfig
 import ru.astrainteractive.astramarket.core.settings.model.PluginPermission
-import ru.astrainteractive.astramarket.core.settings.model.PluginTranslation
 import ru.astrainteractive.astramarket.gui.api.market.component.AuctionComponent
 import ru.astrainteractive.astramarket.gui.api.router.api.GuiRouter
 import ru.astrainteractive.astramarket.gui.bukkit.context.api.ButtonContext
+import ru.astrainteractive.astramarket.gui.bukkit.item.api.ButtonItemResolver
 import ru.astrainteractive.astramarket.gui.bukkit.model.AuctionSlotKey
 import ru.astrainteractive.astramarket.gui.bukkit.slot.auctionSort
 import ru.astrainteractive.astramarket.gui.bukkit.slot.back
@@ -42,22 +41,19 @@ import ru.astrainteractive.astramarket.gui.bukkit.slot.slotsType
 import ru.astrainteractive.astramarket.gui.bukkit.util.auctionInventoryLayout
 import ru.astrainteractive.astramarket.gui.bukkit.util.closeInventory
 import ru.astrainteractive.astramarket.gui.bukkit.util.playSound
-import ru.astrainteractive.klibs.kstorage.api.CachedKrate
-import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.klibs.mikro.core.coroutines.CoroutineFeature
 import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
 
 internal class SlotsGui(
-    configKrate: CachedKrate<PluginConfig>,
-    translationKrate: CachedKrate<PluginTranslation>,
     private val inventoryOwner: OnlineKPlayer,
     private val router: GuiRouter,
     private val buttonContext: ButtonContext,
+    private val buttonItemResolver: ButtonItemResolver,
     private val auctionComponent: AuctionComponent,
     private val dispatchers: KotlinDispatchers,
 ) : InventoryMenu() {
-    private val config by configKrate
-    private val translation by translationKrate
+    private val config get() = buttonContext.config
+    private val translation get() = buttonContext.pluginTranslation
 
     override val title: Component = let {
         val playerNameComponent = auctionComponent.model.value
@@ -79,23 +75,28 @@ internal class SlotsGui(
     private val paginator = DefaultPaginator(maxItemsPerPage = inventoryMap.count(AuctionSlotKey.AUCTION_ITEM))
 
     private val borderButtons: List<InventorySlot>
-        get() = inventoryMap.mapSlotsNotNull(key = AuctionSlotKey.BORDER, transform = buttonContext::border)
+        get() = inventoryMap.mapSlotsNotNull(key = AuctionSlotKey.BORDER) { index ->
+            buttonContext.border(index = index, buttonItemResolver = buttonItemResolver)
+        }
 
     private val nextPageButton: InventorySlot
         get() = buttonContext.nextPage(
             index = inventoryMap.firstIndexOf(AuctionSlotKey.NEXT_PAGE),
+            buttonItemResolver = buttonItemResolver,
             click = { onNextPageClicked() }
         )
 
     private val prevPageButton: InventorySlot
         get() = buttonContext.prevPage(
             index = inventoryMap.firstIndexOf(AuctionSlotKey.PREV_PAGE),
+            buttonItemResolver = buttonItemResolver,
             click = { onPrevPageClicked() }
         )
 
     private val sortButton: InventorySlot
         get() = buttonContext.auctionSort(
             index = inventoryMap.firstIndexOf(AuctionSlotKey.SORT),
+            buttonItemResolver = buttonItemResolver,
             sortType = auctionComponent.model.value.sortType,
             click = { clickEvent ->
                 paginator.openPage(0)
@@ -106,6 +107,7 @@ internal class SlotsGui(
     private val filterExpiredButton: InventorySlot
         get() = buttonContext.filterExpired(
             index = inventoryMap.firstIndexOf(AuctionSlotKey.FILTER_EXPIRED),
+            buttonItemResolver = buttonItemResolver,
             isExpired = auctionComponent.model.value.isExpired,
             click = {
                 this@SlotsGui.inventoryOwner.playSound(config.sounds.open)
@@ -117,6 +119,7 @@ internal class SlotsGui(
     private val displayTypeButton: InventorySlot
         get() = buttonContext.slotsType(
             index = inventoryMap.firstIndexOf(AuctionSlotKey.DISPLAY_TYPE),
+            buttonItemResolver = buttonItemResolver,
             isGroupedByPlayers = false,
             click = {
                 val route = GuiRouter.Route.Players(
@@ -130,6 +133,7 @@ internal class SlotsGui(
     private val backButton: InventorySlot
         get() = buttonContext.back(
             index = inventoryMap.firstIndexOf(AuctionSlotKey.BACK),
+            buttonItemResolver = buttonItemResolver,
             click = { this@SlotsGui.inventoryOwner.closeInventory() }
         )
 
