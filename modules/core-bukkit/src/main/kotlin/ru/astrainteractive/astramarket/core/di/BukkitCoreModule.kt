@@ -57,13 +57,22 @@ interface BukkitCoreModule : CoreModule {
             ),
         )
 
+        private val logger = JUtiltLogger("AstraMarket-BukkitCoreModule")
+
         override val configKrate: CachedKrate<PluginConfig> = DefaultMutableKrate(
             factory = ::PluginConfig,
             loader = {
-                yamlStringFormat.parseOrWriteIntoDefault(
+                val config = yamlStringFormat.parseOrWriteIntoDefault(
                     file = lifecyclePlugin.dataFolder.resolve("config.yml"),
+                    logger = logger,
                     default = ::PluginConfig
                 )
+                val taxPercent = config.auction.taxPercent
+                val taxPercentRange = PluginConfig.Auction.TAX_PERCENT_RANGE
+                if (taxPercent !in taxPercentRange) {
+                    logger.warn { "tax_percent $taxPercent is out of $taxPercentRange, it is limited to this range" }
+                }
+                config
             }
         ).asCachedKrate()
 
@@ -72,6 +81,7 @@ interface BukkitCoreModule : CoreModule {
             loader = {
                 yamlStringFormat.parseOrWriteIntoDefault(
                     file = lifecyclePlugin.dataFolder.resolve("translations.yml"),
+                    logger = logger,
                     default = ::PluginTranslation
                 )
             }

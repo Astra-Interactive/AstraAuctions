@@ -12,6 +12,8 @@ interface MarketRepository {
 
     suspend fun loadSlots(isExpired: Boolean): Result<List<MarketSlot>>
 
+    suspend fun loadActiveSellerNames(prefix: String, limit: Int): Result<List<String>>
+
     suspend fun loadSlotsCreatedBefore(moment: Instant): Result<List<MarketSlot>>
 
     suspend fun loadSlot(id: Int): Result<MarketSlot?>

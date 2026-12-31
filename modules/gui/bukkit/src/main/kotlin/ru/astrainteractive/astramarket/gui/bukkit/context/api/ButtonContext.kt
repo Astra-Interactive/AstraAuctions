@@ -19,7 +19,7 @@ internal interface ButtonContext : Logger {
         coreModule: CoreModule,
         override val locale: Locale
     ) : ButtonContext,
-        Logger by JUtiltLogger("AstraMarket-ButtonContext").withoutParentHandlers() {
+        Logger by JUtiltLogger("AstraMarket-ButtonContext") {
         override val config: PluginConfig by coreModule.configKrate
         override val pluginTranslation: PluginTranslation by coreModule.pluginTranslationKrate
         override val clock: Clock = coreModule.clock

@@ -128,6 +128,13 @@ data class PluginTranslation(
             private val price: LocalizedText = localized(
                 en = "&7Price: &#d6a213%price%",
                 ru = "&7Стоимость: &#d6a213%price%"
+            ),
+            @SerialName("tax")
+            private val tax: LocalizedText = localized(en = "&7Tax: &#d6a213%tax%", ru = "&7Налог: &#d6a213%tax%"),
+            @SerialName("seller_income")
+            private val sellerIncome: LocalizedText = localized(
+                en = "&7Seller gets: &#d6a213%income%",
+                ru = "&7Продавец получит: &#d6a213%income%"
             )
         ) {
             fun seller(playerName: String): LocalizableComponent = seller.replace("%player_owner%", playerName)
@@ -135,6 +142,10 @@ data class PluginTranslation(
             fun listed(timeAgo: LocalizableComponent): LocalizableComponent = listed.replace("%time%", timeAgo)
 
             fun price(price: Number): LocalizableComponent = this.price.replace("%price%", "$price")
+
+            fun tax(tax: Number): LocalizableComponent = this.tax.replace("%tax%", "$tax")
+
+            fun sellerIncome(income: Number): LocalizableComponent = sellerIncome.replace("%income%", "$income")
         }
 
         @Serializable
@@ -191,12 +202,19 @@ data class PluginTranslation(
             en = "&#18dbd1The item is now on the auction",
             ru = "&#18dbd1Предмет добавлен на аукцион"
         ),
+        @SerialName("income")
+        private val income: LocalizedText = prefixed(
+            en = "&#18dbd1When it is bought you will get &#d6a213%income%",
+            ru = "&#18dbd1После продажи вы получите &#d6a213%income%"
+        ),
         @SerialName("announcement")
         private val announcement: LocalizedText = prefixed(
             en = "&#d6a213%player% &#18dbd1put a new item on /market",
             ru = "&#18dbd1Игрок &#d6a213%player% &#18dbd1выставил на /market новый предмет"
         )
     ) {
+        fun income(income: Number): LocalizableComponent = this.income.replace("%income%", "$income")
+
         fun announcement(playerName: String): LocalizableComponent = announcement.replace("%player%", playerName)
     }
 
@@ -226,6 +244,11 @@ data class PluginTranslation(
         private val sold: LocalizedText = prefixed(
             en = "&#dbaa18%player%&#18dbd1 bought your &#dbaa18%item%&#18dbd1 for &#dbaa18%price%",
             ru = "&#18dbd1Игрок &#dbaa18%player%&#18dbd1 купил у вас &#dbaa18%item%&#18dbd1 за &#dbaa18%price%"
+        ),
+        @SerialName("sold_income")
+        private val soldIncome: LocalizedText = prefixed(
+            en = "&#18dbd1You received &#dbaa18%income%",
+            ru = "&#18dbd1Вы получили &#dbaa18%income%"
         )
     ) {
         fun bought(sellerName: String, itemName: String, price: Number): LocalizableComponent {
@@ -243,6 +266,8 @@ data class PluginTranslation(
                 PlaceholderReplacement.plain("%price%", "$price")
             )
         }
+
+        fun soldIncome(income: Number): LocalizableComponent = soldIncome.replace("%income%", "$income")
     }
 
     @Serializable
@@ -310,6 +335,11 @@ data class PluginTranslation(
         val inventoryFull: LocalizedText = prefixed(
             en = "&#f55442Your inventory is full",
             ru = "&#f55442Инвентарь полон"
+        ),
+        @SerialName("lot_gone")
+        val lotGone: LocalizedText = prefixed(
+            en = "&#f55442This lot has already been sold or removed",
+            ru = "&#f55442Этот лот уже продан или снят с продажи"
         ),
         @SerialName("database")
         val database: LocalizedText = prefixed(en = "&#f55442An error occurred", ru = "&#f55442Произошла ошибка"),

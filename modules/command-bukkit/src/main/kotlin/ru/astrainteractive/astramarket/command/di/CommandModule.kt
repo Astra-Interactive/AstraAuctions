@@ -8,6 +8,7 @@ import ru.astrainteractive.astramarket.command.auction.command.AuctionCommandExe
 import ru.astrainteractive.astramarket.command.auction.command.AuctionLiteralArgumentBuilder
 import ru.astrainteractive.astramarket.command.reload.command.ReloadLiteralArgumentBuilder
 import ru.astrainteractive.astramarket.core.di.CoreModule
+import ru.astrainteractive.astramarket.data.dao.market.api.MarketRepository
 import ru.astrainteractive.astramarket.gui.api.market.di.MarketViewModule
 import ru.astrainteractive.astramarket.gui.api.router.di.RouterModule
 
@@ -18,6 +19,7 @@ interface CommandModule {
         private val coreModule: CoreModule,
         bukkitRouterModule: RouterModule,
         marketViewModule: MarketViewModule,
+        marketRepository: MarketRepository,
         private val commandRegistrarContext: CommandRegistrarContext,
     ) : CommandModule {
         private val commandExceptionHandler = CommandExceptionHandler(
@@ -36,10 +38,13 @@ interface CommandModule {
                 router = bukkitRouterModule.router,
                 dispatchers = coreModule.dispatchers,
                 createAuctionUseCase = marketViewModule.marketViewDomainModule.createAuctionUseCase,
+                findSellerUseCase = marketViewModule.marketViewDomainModule.findSellerUseCase,
                 ioScope = coreModule.ioScope,
                 clock = coreModule.clock
             ),
             multiplatformCommand = coreModule.multiplatformCommand,
+            marketRepository = marketRepository,
+            ioScope = coreModule.ioScope
         )
 
         private val nodes = buildList {

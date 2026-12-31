@@ -8,13 +8,15 @@ interface AuctionsBridge {
 
     suspend fun isInventoryFull(uuid: UUID): Boolean
 
-    suspend fun addItemToInventory(marketSlot: MarketSlot, uuid: UUID)
+    suspend fun addItemToInventory(marketSlot: MarketSlot, uuid: UUID): Result<Unit>
 
     suspend fun itemDesc(marketSlot: MarketSlot): String
 
     suspend fun maxAllowedAuctionsForPlayer(uuid: UUID): Int?
 
     fun playerName(uuid: UUID): String?
+
+    fun findPlayerUuid(playerName: String): UUID?
 
     fun hasExpirePermission(uuid: UUID): Boolean
 

@@ -8,13 +8,15 @@ import ru.astrainteractive.astramarket.gui.api.market.di.MarketDataModule
 import ru.astrainteractive.astramarket.gui.bukkit.market.bukkit.BukkitAuctionsBridge
 import ru.astrainteractive.astramarket.gui.bukkit.market.bukkit.BukkitLegacyItemConverter
 import ru.astrainteractive.astramarket.gui.bukkit.market.bukkit.BukkitPlayerInteractionBridge
+import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
 
 class BukkitMarketDataModule(
-    objectEncoder: ObjectEncoder
+    objectEncoder: ObjectEncoder,
+    dispatchers: KotlinDispatchers
 ) : MarketDataModule {
     val legacyItemConverter: LegacyItemConverter = BukkitLegacyItemConverter(objectEncoder = objectEncoder)
     override val auctionBridge: AuctionsBridge by lazy {
-        BukkitAuctionsBridge()
+        BukkitAuctionsBridge(dispatchers)
     }
     override val playerInteractionBridge: PlayerInteractionBridge by lazy {
         BukkitPlayerInteractionBridge()

@@ -1,11 +1,13 @@
 package ru.astrainteractive.astramarket.command.auction.command
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import ru.astrainteractive.astramarket.core.item.ItemStackSerializer
 import ru.astrainteractive.astramarket.data.dao.market.model.MarketSlot
 import ru.astrainteractive.astramarket.gui.api.market.usecase.CreateAuctionUseCase
+import ru.astrainteractive.astramarket.gui.api.market.usecase.FindSellerUseCase
 import ru.astrainteractive.astramarket.gui.api.router.api.GuiRouter
 import ru.astrainteractive.klibs.mikro.core.coroutines.launch
 import ru.astrainteractive.klibs.mikro.core.coroutines.propagateCancellationException
@@ -21,8 +23,9 @@ internal class AuctionCommandExecutor(
     private val dispatchers: KotlinDispatchers,
     private val ioScope: CoroutineScope,
     private val createAuctionUseCase: CreateAuctionUseCase,
+    private val findSellerUseCase: FindSellerUseCase,
     private val clock: Clock
-) : Logger by JUtiltLogger("AstraMarket-AuctionCommandExecutor").withoutParentHandlers() {
+) : Logger by JUtiltLogger("AstraMarket-AuctionCommandExecutor") {
     private val mutex = Mutex()
     private val limitedIoDispatcher = dispatchers.IO.limitedParallelism(1)
 
@@ -39,6 +42,16 @@ internal class AuctionCommandExecutor(
 
             is AuctionCommand.OpenPlayers -> {
                 val route = GuiRouter.Route.Players(inventoryOwner = input.player, isExpired = input.isExpired)
+                router.navigate(route)
+            }
+
+            is AuctionCommand.OpenSellerSlots -> ioScope.launch {
+                val sellerUUID = findSellerUseCase.invoke(input.sellerName, input.player.uuid) ?: return@launch
+                val route = GuiRouter.Route.Slots(
+                    inventoryOwner = input.player,
+                    isExpired = false,
+                    targetPlayerUUID = sellerUUID
+                )
                 router.navigate(route)
             }
 
