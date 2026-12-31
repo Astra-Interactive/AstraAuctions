@@ -58,9 +58,9 @@ data class PluginTranslation(
         @Serializable
         data class Filter(
             @SerialName("title")
-            val title: LocalizedText = localized(en = "&6Freshness filter", ru = "&6Фильтр новизны"),
+            val title: LocalizedText = localized(en = "&6Age filter", ru = "&6Фильтр новизны"),
             @SerialName("expired")
-            val expired: LocalizedText = localized(en = "• Expired", ru = "• Истекшие"),
+            val expired: LocalizedText = localized(en = "• Expired", ru = "• Истёкшие"),
             @SerialName("active")
             val active: LocalizedText = localized(en = "• New", ru = "• Новые")
         )
@@ -68,7 +68,7 @@ data class PluginTranslation(
         @Serializable
         data class Display(
             @SerialName("title")
-            val title: LocalizedText = localized(en = "&6Display type", ru = "&6Тип отображения"),
+            val title: LocalizedText = localized(en = "&6View", ru = "&6Как показывать"),
             @SerialName("by_player")
             val byPlayer: LocalizedText = localized(en = "• By player", ru = "• По игрокам"),
             @SerialName("by_item")
@@ -88,7 +88,7 @@ data class PluginTranslation(
             @SerialName("by_date")
             val byDate: LocalizedText = localized(en = "• By date", ru = "• По дате"),
             @SerialName("by_name")
-            val byName: LocalizedText = localized(en = "• By name", ru = "• По имени"),
+            val byName: LocalizedText = localized(en = "• By name", ru = "• По названию"),
             @SerialName("by_amount")
             val byAmount: LocalizedText = localized(en = "• By amount", ru = "• По количеству"),
             @SerialName("by_price")
@@ -117,17 +117,17 @@ data class PluginTranslation(
             @SerialName("seller")
             private val seller: LocalizedText = localized(
                 en = "&7Seller: &#d6a213%player_owner%",
-                ru = "&7Выставил: &#d6a213%player_owner%"
+                ru = "&7Продавец: &#d6a213%player_owner%"
             ),
             @SerialName("listed")
             private val listed: LocalizedText = localized(
                 en = "&7Listed: &#d6a213%time%",
-                ru = "&7Время: &#d6a213%time%"
+                ru = "&7Выставлено: &#d6a213%time%"
             ),
             @SerialName("price")
             private val price: LocalizedText = localized(
                 en = "&7Price: &#d6a213%price%",
-                ru = "&7Стоимость: &#d6a213%price%"
+                ru = "&7Цена: &#d6a213%price%"
             ),
             @SerialName("tax")
             private val tax: LocalizedText = localized(en = "&7Tax: &#d6a213%tax%", ru = "&7Налог: &#d6a213%tax%"),
@@ -151,11 +151,11 @@ data class PluginTranslation(
         @Serializable
         data class Player(
             @SerialName("lots")
-            private val lots: LocalizedText = localized(en = "&7Lots: %amount%", ru = "&7Количество: %amount%"),
+            private val lots: LocalizedText = localized(en = "&7Lots: %amount%", ru = "&7Лотов: %amount%"),
             @SerialName("latest_lot")
             private val latestLot: LocalizedText = localized(
                 en = "&7Latest lot: &#d6a213%time%",
-                ru = "&7Последний слот: &#d6a213%time%"
+                ru = "&7Последний лот: &#d6a213%time%"
             )
         ) {
             fun lots(amount: Int): LocalizableComponent = lots.replace("%amount%", "$amount")
@@ -168,15 +168,15 @@ data class PluginTranslation(
             @SerialName("days_hours_minutes")
             val daysHoursMinutes: LocalizedText = localized(
                 en = "%days%d %hours%h %minutes%m ago",
-                ru = "%days%дн. %hours%ч. %minutes%м. назад"
+                ru = "%days% дн. %hours% ч. %minutes% мин. назад"
             ),
             @SerialName("hours_minutes")
             val hoursMinutes: LocalizedText = localized(
                 en = "%hours%h %minutes%m ago",
-                ru = "%hours%ч. %minutes%м. назад"
+                ru = "%hours% ч. %minutes% мин. назад"
             ),
             @SerialName("minutes")
-            val minutes: LocalizedText = localized(en = "%minutes%m ago", ru = "%minutes%м. назад")
+            val minutes: LocalizedText = localized(en = "%minutes%m ago", ru = "%minutes% мин. назад")
         )
     }
 
@@ -184,32 +184,32 @@ data class PluginTranslation(
     data class Sell(
         @SerialName("wrong_item")
         val wrongItem: LocalizedText = prefixed(
-            en = "&#f55442The item in your hand can't be sold",
-            ru = "&#f55442Предмет в вашей руке не подходит для продажи"
+            en = "&#f55442You can't sell the item in your hand",
+            ru = "&#f55442Предмет в руке продать нельзя"
         ),
         @SerialName("too_many_lots")
         val tooManyLots: LocalizedText = prefixed(
-            en = "&#f55442You already have the maximum number of lots",
-            ru = "&#f55442У вас уже максимальное число лотов"
+            en = "&#f55442You can't list more lots, remove an old one",
+            ru = "&#f55442Больше лотов выставить нельзя, снимите старый"
         ),
         @SerialName("wrong_price")
         val wrongPrice: LocalizedText = prefixed(
-            en = "&#f55442The price is out of the allowed range",
-            ru = "&#f55442Неверный ценовой диапазон"
+            en = "&#f55442You can't set this price",
+            ru = "&#f55442Такую цену поставить нельзя"
         ),
         @SerialName("listed")
         val listed: LocalizedText = prefixed(
-            en = "&#18dbd1The item is now on the auction",
-            ru = "&#18dbd1Предмет добавлен на аукцион"
+            en = "&#18dbd1Your item is on the market",
+            ru = "&#18dbd1Предмет выставлен на рынок"
         ),
         @SerialName("income")
         private val income: LocalizedText = prefixed(
-            en = "&#18dbd1When it is bought you will get &#d6a213%income%",
+            en = "&#18dbd1When it sells, you get &#d6a213%income%",
             ru = "&#18dbd1После продажи вы получите &#d6a213%income%"
         ),
         @SerialName("announcement")
         private val announcement: LocalizedText = prefixed(
-            en = "&#d6a213%player% &#18dbd1put a new item on /market",
+            en = "&#d6a213%player% &#18dbd1listed a new item on /market",
             ru = "&#18dbd1Игрок &#d6a213%player% &#18dbd1выставил на /market новый предмет"
         )
     ) {
@@ -223,12 +223,12 @@ data class PluginTranslation(
         @SerialName("own_lot")
         val ownLot: LocalizedText = prefixed(
             en = "&#f55442You can't buy your own lot",
-            ru = "&#f55442Вы не можете купить собственный лот"
+            ru = "&#f55442Свой лот купить нельзя"
         ),
         @SerialName("not_enough_money")
         val notEnoughMoney: LocalizedText = prefixed(
             en = "&#f55442You don't have enough money",
-            ru = "&#f55442У вас недостаточно денег"
+            ru = "&#f55442Вам не хватает денег"
         ),
         @SerialName("payment_failed")
         val paymentFailed: LocalizedText = prefixed(
@@ -273,22 +273,22 @@ data class PluginTranslation(
     @Serializable
     data class Remove(
         @SerialName("not_owner")
-        val notOwner: LocalizedText = prefixed(
-            en = "&#f55442You don't own this lot",
-            ru = "&#f55442Вы не владелец этого слота"
-        ),
+        val notOwner: LocalizedText = prefixed(en = "&#f55442You don't own this lot", ru = "&#f55442Это не ваш лот"),
         @SerialName("removed")
-        val removed: LocalizedText = prefixed(en = "&#f55442The lot is removed", ru = "&#f55442Слот удалён")
+        val removed: LocalizedText = prefixed(en = "&#f55442Lot removed", ru = "&#f55442Лот убран")
     )
 
     @Serializable
     data class Expire(
         @SerialName("success")
-        val success: LocalizedText = prefixed(en = "&#d6a213You expired the lot!", ru = "&#d6a213Вы просрочили слот!"),
+        val success: LocalizedText = prefixed(
+            en = "&#d6a213Lot moved to expired",
+            ru = "&#d6a213Лот перенесён в истёкшие"
+        ),
         @SerialName("owner_notice")
         private val ownerNotice: LocalizedText = prefixed(
-            en = "&#f55442Your lot %item% for %price% has just expired",
-            ru = "&#f55442Ваш слот %item% за %price% только что был просрочен"
+            en = "&#f55442Your lot %item% for %price% expired",
+            ru = "&#f55442Срок вашего лота %item% за %price% истёк"
         )
     ) {
         fun ownerNotice(itemName: String, price: Number): LocalizableComponent {
@@ -302,12 +302,9 @@ data class PluginTranslation(
     @Serializable
     data class Reload(
         @SerialName("started")
-        val started: LocalizedText = prefixed(en = "&#dbbb18Reloading the plugin", ru = "&#dbbb18Перезагрузка плагина"),
+        val started: LocalizedText = prefixed(en = "&#dbbb18Reloading the plugin", ru = "&#dbbb18Перезагружаю плагин"),
         @SerialName("completed")
-        val completed: LocalizedText = prefixed(
-            en = "&#42f596Reload complete",
-            ru = "&#42f596Перезагрузка успешно завершена"
-        )
+        val completed: LocalizedText = prefixed(en = "&#42f596Reload complete", ru = "&#42f596Плагин перезагружен")
     )
 
     @Serializable
@@ -323,7 +320,7 @@ data class PluginTranslation(
             ru = "&#f55442Эта команда только для игроков"
         ),
         @SerialName("wrong_usage")
-        val wrongUsage: LocalizedText = prefixed(en = "&#f55442Wrong usage", ru = "&#f55442Неверное использование"),
+        val wrongUsage: LocalizedText = prefixed(en = "&#f55442Wrong usage", ru = "&#f55442Команда введена неверно"),
         @SerialName("invalid_argument")
         val invalidArgument: LocalizedText = prefixed(
             en = "&#f55442Invalid argument value",
@@ -334,29 +331,26 @@ data class PluginTranslation(
         @SerialName("inventory_full")
         val inventoryFull: LocalizedText = prefixed(
             en = "&#f55442Your inventory is full",
-            ru = "&#f55442Инвентарь полон"
+            ru = "&#f55442В инвентаре нет места"
         ),
         @SerialName("lot_gone")
         val lotGone: LocalizedText = prefixed(
-            en = "&#f55442This lot has already been sold or removed",
+            en = "&#f55442This lot is already sold or removed",
             ru = "&#f55442Этот лот уже продан или снят с продажи"
         ),
         @SerialName("database")
-        val database: LocalizedText = prefixed(en = "&#f55442An error occurred", ru = "&#f55442Произошла ошибка"),
+        val database: LocalizedText = prefixed(en = "&#f55442Something went wrong", ru = "&#f55442Что-то пошло не так"),
         @SerialName("unexpected")
-        val unexpected: LocalizedText = prefixed(
-            en = "&#f55442An unexpected error occurred",
-            ru = "&#f55442Произошла непредвиденная ошибка"
-        )
+        val unexpected: LocalizedText = prefixed(en = "&#f55442Unexpected error", ru = "&#f55442Непредвиденная ошибка")
     )
 
     companion object {
-        private val PREFIX = LocalizedText.shared("&7[&6MARKET&7] ")
+        private val PREFIX = localized(en = "&7[&6MARKET&7] ", ru = "&7[&6РЫНОК&7] ")
 
         private fun localized(en: String, ru: String): LocalizedText {
             return LocalizedText.build {
-                translation(MinecraftLocales.EN_US, en)
                 translation(MinecraftLocales.RU_RU, ru)
+                translation(MinecraftLocales.EN_US, en)
             }
         }
 
