@@ -2,6 +2,9 @@ pluginManagement {
     repositories {
         mavenLocal()
         mavenCentral()
+        maven("https://reposilite.astrainteractive.ru/releases") {
+            content { includeGroupAndSubgroups("ru.astrainteractive") }
+        }
         gradlePluginPortal()
         maven("https://repo.extendedclip.com/content/repositories/placeholderapi/")
         maven("https://hub.spigotmc.org/nexus/content/repositories/snapshots/")
@@ -22,6 +25,9 @@ dependencyResolutionManagement {
     repositories {
         mavenLocal()
         mavenCentral()
+        maven("https://reposilite.astrainteractive.ru/releases") {
+            content { includeGroupAndSubgroups("ru.astrainteractive") }
+        }
         maven("https://repo.extendedclip.com/content/repositories/placeholderapi/")
         maven("https://hub.spigotmc.org/nexus/content/repositories/snapshots/")
         maven("https://s01.oss.sonatype.org/content/repositories/snapshots/")
