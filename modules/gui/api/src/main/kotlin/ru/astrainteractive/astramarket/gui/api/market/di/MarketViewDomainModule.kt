@@ -5,6 +5,7 @@ import ru.astrainteractive.astramarket.data.dao.market.api.MarketRepository
 import ru.astrainteractive.astramarket.gui.api.market.usecase.BuyAuctionUseCase
 import ru.astrainteractive.astramarket.gui.api.market.usecase.CreateAuctionUseCase
 import ru.astrainteractive.astramarket.gui.api.market.usecase.ExpireAuctionUseCase
+import ru.astrainteractive.astramarket.gui.api.market.usecase.FindSellerUseCase
 import ru.astrainteractive.astramarket.gui.api.market.usecase.RemoveAuctionUseCase
 
 interface MarketViewDomainModule {
@@ -15,6 +16,7 @@ interface MarketViewDomainModule {
     val createAuctionUseCase: CreateAuctionUseCase
     val expireAuctionUseCase: ExpireAuctionUseCase
     val removeAuctionUseCase: RemoveAuctionUseCase
+    val findSellerUseCase: FindSellerUseCase
 
     class Default(
         coreModule: CoreModule,
@@ -54,6 +56,14 @@ interface MarketViewDomainModule {
             RemoveAuctionUseCase(
                 pluginTranslationKrate = coreModule.pluginTranslationKrate,
                 configKrate = coreModule.configKrate,
+                auctionsBridge = marketDataModule.auctionBridge,
+                playerInteractionBridge = marketDataModule.playerInteractionBridge,
+                marketRepository = marketRepository
+            )
+        }
+        override val findSellerUseCase: FindSellerUseCase by lazy {
+            FindSellerUseCase(
+                pluginTranslationKrate = coreModule.pluginTranslationKrate,
                 auctionsBridge = marketDataModule.auctionBridge,
                 playerInteractionBridge = marketDataModule.playerInteractionBridge,
                 marketRepository = marketRepository

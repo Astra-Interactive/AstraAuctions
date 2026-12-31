@@ -24,13 +24,16 @@ import ru.astrainteractive.klibs.mikro.core.logging.Logger
 
 internal class RootModule(
     plugin: LifecyclePlugin
-) : Logger by JUtiltLogger("AstraMarket-RootModule").withoutParentHandlers() {
+) : Logger by JUtiltLogger("AstraMarket-RootModule") {
     val coreModule: BukkitCoreModule = BukkitCoreModule.Default(
         lifecyclePlugin = plugin,
         multiplatformCommand = MultiplatformCommand(PaperMultiplatformCommands())
     )
 
-    private val bukkitMarketDataModule = BukkitMarketDataModule(objectEncoder = coreModule.objectEncoder)
+    private val bukkitMarketDataModule = BukkitMarketDataModule(
+        objectEncoder = coreModule.objectEncoder,
+        dispatchers = coreModule.dispatchers
+    )
 
     val exposedModule: ExposedModule = ExposedModule(
         dispatchers = coreModule.dispatchers,
@@ -62,6 +65,7 @@ internal class RootModule(
         coreModule = coreModule,
         bukkitRouterModule = bukkitRouterModule,
         marketViewModule = marketViewModule,
+        marketRepository = exposedModule.marketRepository,
         commandRegistrarContext = PaperCommandRegistrarContext(mainScope = coreModule.unconfinedScope, plugin = plugin),
     )
 

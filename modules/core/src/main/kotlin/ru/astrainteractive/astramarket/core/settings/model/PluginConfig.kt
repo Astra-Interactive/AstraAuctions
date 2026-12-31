@@ -31,11 +31,15 @@ data class PluginConfig(
         @SerialName("announce")
         val announce: Boolean = true,
         @SerialName("max_time_seconds")
-        val maxTimeSeconds: Long = 7.days.inWholeMilliseconds, // 1*24*60*60*1000
+        val maxTimeSeconds: Long = 7.days.inWholeSeconds,
         @SerialName("currency_id")
         @YamlComment("The vault id of currency you want to use")
         val currencyId: CurrencyId? = null
-    )
+    ) {
+        companion object {
+            val TAX_PERCENT_RANGE = 0..100
+        }
+    }
 
     @Serializable
     data class Sounds(

@@ -146,6 +146,21 @@ class ExposedMarketRepositoryTest {
     }
 
     @Test
+    fun GIVEN_slot_already_deleted_WHEN_delete_slot_again_THEN_returns_slot_not_found(): TestResult {
+        return runTest {
+            withTestContext {
+                val insertedId = marketRepository.insertSlot(createMarketSlot()).getOrThrow()
+                val insertedSlot = assertNotNull(marketRepository.loadSlot(insertedId).getOrThrow())
+                marketRepository.deleteSlot(insertedSlot).getOrThrow()
+
+                val secondDelete = marketRepository.deleteSlot(insertedSlot)
+
+                assertIs<MarketStorageError.SlotNotFound>(secondDelete.exceptionOrNull())
+            }
+        }
+    }
+
+    @Test
     fun GIVEN_multiple_slots_for_player_WHEN_count_player_slots_THEN_returns_exact_count(): TestResult {
         return runTest {
             withTestContext {

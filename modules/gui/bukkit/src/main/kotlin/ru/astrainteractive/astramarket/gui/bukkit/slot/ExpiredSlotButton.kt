@@ -9,6 +9,8 @@ import ru.astrainteractive.astralibs.menu.slot.setItemStack
 import ru.astrainteractive.astralibs.menu.slot.setOnClickListener
 import ru.astrainteractive.astramarket.core.item.ItemStackSerializer
 import ru.astrainteractive.astramarket.data.dao.market.model.MarketSlot
+import ru.astrainteractive.astramarket.gui.api.market.util.computeSellerIncome
+import ru.astrainteractive.astramarket.gui.api.market.util.computeTax
 import ru.astrainteractive.astramarket.gui.bukkit.context.api.ButtonContext
 import ru.astrainteractive.astramarket.gui.bukkit.util.toTimeAgoComponent
 import java.util.UUID
@@ -54,6 +56,13 @@ internal fun ButtonContext.expiredSlot(
         }
         .addLore {
             pluginTranslation.menu.lot.price(auctionItem.price).toComponent(locale)
+        }
+        .apply {
+            val tax = config.auction.computeTax(auctionItem.price)
+            if (tax == 0.0) return@apply
+            val sellerIncome = config.auction.computeSellerIncome(auctionItem.price)
+            addLore(pluginTranslation.menu.lot.tax(tax).toComponent(locale))
+            addLore(pluginTranslation.menu.lot.sellerIncome(sellerIncome).toComponent(locale))
         }
         .setOnClickListener(click)
         .build()

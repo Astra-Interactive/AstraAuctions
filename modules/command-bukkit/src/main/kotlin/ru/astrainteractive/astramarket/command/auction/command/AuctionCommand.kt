@@ -16,6 +16,11 @@ internal sealed interface AuctionCommand {
         val isExpired: Boolean
     ) : AuctionCommand
 
+    class OpenSellerSlots(
+        val player: OnlineKPlayer,
+        val sellerName: String
+    ) : AuctionCommand
+
     class Sell(
         val player: OnlineKPlayer,
         val itemInstance: ItemStack,

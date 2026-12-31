@@ -6,14 +6,18 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import org.jetbrains.exposed.v1.core.LikePattern
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.less
+import org.jetbrains.exposed.v1.core.like
+import org.jetbrains.exposed.v1.core.lowerCase
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
+import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.update
@@ -31,7 +35,7 @@ internal class ExposedMarketRepository(
     private val mutex: Mutex,
     private val dispatchers: KotlinDispatchers
 ) : MarketRepository,
-    Logger by JUtiltLogger("AstraMarket-ExposedMarketRepository").withoutParentHandlers() {
+    Logger by JUtiltLogger("AstraMarket-ExposedMarketRepository") {
 
     private suspend fun <T> query(tag: String, statement: JdbcTransaction.() -> T): Result<T> {
         return try {
@@ -108,6 +112,23 @@ internal class ExposedMarketRepository(
         }
     }
 
+    override suspend fun loadActiveSellerNames(prefix: String, limit: Int): Result<List<String>> {
+        return query("loadActiveSellerNames") {
+            val pattern = LikePattern.ofLiteral(prefix.lowercase()) + "%"
+            AuctionTable
+                .select(AuctionTable.minecraftUsername)
+                .where {
+                    AuctionTable.expired
+                        .eq(false)
+                        .and(AuctionTable.minecraftUsername.lowerCase().like(pattern))
+                }
+                .withDistinct()
+                .orderBy(AuctionTable.minecraftUsername)
+                .limit(limit)
+                .map { resultRow -> resultRow[AuctionTable.minecraftUsername] }
+        }
+    }
+
     override suspend fun loadSlotsCreatedBefore(
         moment: Instant
     ): Result<List<MarketSlot>> {
@@ -128,10 +149,10 @@ internal class ExposedMarketRepository(
     }
 
     override suspend fun deleteSlot(marketSlot: MarketSlot): Result<Unit> {
-        return query("deleteSlot") {
-            AuctionTable.deleteWhere { AuctionTable.id.eq(marketSlot.id) }
-            Unit
-        }
+        val deletedCount = query("deleteSlot") { AuctionTable.deleteWhere { AuctionTable.id.eq(marketSlot.id) } }
+            .getOrElse { t -> return Result.failure(t) }
+        if (deletedCount == 0) return Result.failure(MarketStorageError.SlotNotFound(marketSlot.id))
+        return Result.success(Unit)
     }
 
     override suspend fun countPlayerSlots(uuid: String): Result<Int> {

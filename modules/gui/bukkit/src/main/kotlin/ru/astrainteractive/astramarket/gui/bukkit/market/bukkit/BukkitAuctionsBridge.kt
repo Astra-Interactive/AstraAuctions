@@ -2,6 +2,7 @@
 
 package ru.astrainteractive.astramarket.gui.bukkit.market.bukkit
 
+import kotlinx.coroutines.withContext
 import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
@@ -10,14 +11,19 @@ import ru.astrainteractive.astramarket.core.item.ItemStackSerializer
 import ru.astrainteractive.astramarket.core.settings.model.PluginPermission
 import ru.astrainteractive.astramarket.data.dao.market.model.MarketSlot
 import ru.astrainteractive.astramarket.gui.api.market.api.AuctionsBridge
+import ru.astrainteractive.astramarket.gui.api.market.model.ItemDeliveryError
+import ru.astrainteractive.klibs.mikro.core.coroutines.propagateCancellationException
+import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import java.util.UUID
+import kotlin.Result.Companion.success
 
 @Suppress("TooManyFunctions")
-internal class BukkitAuctionsBridge :
-    AuctionsBridge,
-    Logger by JUtiltLogger("AstraMarket-BukkitAuctionsBridge").withoutParentHandlers() {
+internal class BukkitAuctionsBridge(
+    private val dispatchers: KotlinDispatchers
+) : AuctionsBridge,
+    Logger by JUtiltLogger("AstraMarket-BukkitAuctionsBridge") {
 
     private fun ItemStack.displayNameOrMaterialName(): String {
         val name = itemMeta?.displayName
@@ -25,15 +31,30 @@ internal class BukkitAuctionsBridge :
         return name
     }
 
+    private fun give(itemStack: ItemStack, uuid: UUID): Result<Unit> {
+        val player = Bukkit.getPlayer(uuid)
+            ?.takeUnless { onlinePlayer -> onlinePlayer.isDead }
+            ?: return Result.failure(ItemDeliveryError.ReceiverOffline(uuid))
+        return runCatching {
+            player.inventory
+                .addItem(itemStack)
+                .values
+                .forEach { leftover -> player.world.dropItemNaturally(player.location, leftover) }
+        }
+            .propagateCancellationException()
+            .fold(onSuccess = ::success, onFailure = { t -> Result.failure(ItemDeliveryError.Interrupted(uuid, t)) })
+    }
+
     override suspend fun isInventoryFull(uuid: UUID): Boolean {
         val isFull = Bukkit.getPlayer(uuid)?.inventory?.firstEmpty() == -1
         return isFull
     }
 
-    override suspend fun addItemToInventory(marketSlot: MarketSlot, uuid: UUID) {
-        ItemStackSerializer.decodeFromString(marketSlot.item)
+    override suspend fun addItemToInventory(marketSlot: MarketSlot, uuid: UUID): Result<Unit> {
+        val itemStack = ItemStackSerializer.decodeFromString(marketSlot.item)
             .onFailure { error { "#addItemToInventory could not deserialize item" } }
-            .onSuccess { itemStack -> Bukkit.getPlayer(uuid)?.inventory?.addItem(itemStack) }
+            .getOrElse { t -> return Result.failure(ItemDeliveryError.UnreadableItem(marketSlot.id, t)) }
+        return withContext(dispatchers.Main) { give(itemStack, uuid) }
     }
 
     override suspend fun itemDesc(marketSlot: MarketSlot): String {
@@ -46,6 +67,12 @@ internal class BukkitAuctionsBridge :
 
     override fun playerName(uuid: UUID): String? {
         return Bukkit.getOfflinePlayer(uuid).name ?: Bukkit.getPlayer(uuid)?.name
+    }
+
+    override fun findPlayerUuid(playerName: String): UUID? {
+        return Bukkit.getOfflinePlayerIfCached(playerName)
+            ?.takeIf { player -> player.isOnline || player.hasPlayedBefore() }
+            ?.uniqueId
     }
 
     override fun hasExpirePermission(uuid: UUID): Boolean {

@@ -46,6 +46,18 @@ class FakeMarketRepository(
         }
     }
 
+    override suspend fun loadActiveSellerNames(prefix: String, limit: Int): Result<List<String>> {
+        return respond(Operation.READ) {
+            slotsById.values
+                .filterNot(MarketSlot::expired)
+                .map(MarketSlot::minecraftUsername)
+                .filter { name -> name.startsWith(prefix, ignoreCase = true) }
+                .distinct()
+                .sorted()
+                .take(limit)
+        }
+    }
+
     override suspend fun loadSlotsCreatedBefore(moment: Instant): Result<List<MarketSlot>> {
         return respond(Operation.READ) {
             slotsById.values.filter { slot -> slot.time < moment }
@@ -57,9 +69,10 @@ class FakeMarketRepository(
     }
 
     override suspend fun deleteSlot(marketSlot: MarketSlot): Result<Unit> {
-        return respond(Operation.DELETE) {
-            slotsById.remove(marketSlot.id)
-        }
+        val removedSlot = respond(Operation.DELETE) { slotsById.remove(marketSlot.id) }
+            .getOrElse { t -> return Result.failure(t) }
+        if (removedSlot == null) return Result.failure(MarketStorageError.SlotNotFound(marketSlot.id))
+        return Result.success(Unit)
     }
 
     override suspend fun countPlayerSlots(uuid: String): Result<Int> {

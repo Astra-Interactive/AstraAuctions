@@ -8,6 +8,8 @@ import ru.astrainteractive.astramarket.data.dao.market.model.MarketSlot
 import ru.astrainteractive.astramarket.gui.api.market.api.AuctionsBridge
 import ru.astrainteractive.astramarket.gui.api.market.api.PlayerInteractionBridge
 import ru.astrainteractive.astramarket.gui.api.market.util.canListMore
+import ru.astrainteractive.astramarket.gui.api.market.util.computeSellerIncome
+import ru.astrainteractive.astramarket.gui.api.market.util.computeTax
 import ru.astrainteractive.astramarket.gui.api.market.util.isPriceAllowed
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
@@ -39,6 +41,10 @@ class CreateAuctionUseCase(
         if (!config.auction.isPriceAllowed(marketSlot.price)) return fail(playerUUID) { translation.sell.wrongPrice }
         if (marketRepository.insertSlot(marketSlot).isFailure) return fail(playerUUID) { translation.error.database }
         playerInteractionBridge.sendTranslationMessage(playerUUID) { translation.sell.listed }
+        if (config.auction.computeTax(marketSlot.price) > 0) {
+            val sellerIncome = config.auction.computeSellerIncome(marketSlot.price)
+            playerInteractionBridge.sendTranslationMessage(playerUUID) { translation.sell.income(sellerIncome) }
+        }
         playerInteractionBridge.playSound(playerUUID) { config.sounds.success }
         if (config.auction.announce) {
             val playerName = auctionsBridge.playerName(playerUUID) ?: "-"

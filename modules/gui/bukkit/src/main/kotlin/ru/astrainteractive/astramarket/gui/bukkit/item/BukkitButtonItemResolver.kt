@@ -14,7 +14,7 @@ internal class BukkitButtonItemResolver(
     private val availability: CustomItemPluginAvailability,
     private val itemsAdderFactory: CustomItemResolver.Factory
 ) : ButtonItemResolver,
-    Logger by JUtiltLogger("AstraMarket-ButtonItemResolver").withoutParentHandlers() {
+    Logger by JUtiltLogger("AstraMarket-ButtonItemResolver") {
     private val itemsAdderResolver: CustomItemResolver by lazy(itemsAdderFactory::build)
 
     override fun resolve(button: PluginConfig.Button): ItemStack {
@@ -27,7 +27,7 @@ internal class BukkitButtonItemResolver(
                     null
                 }
                 customItem ?: run {
-                    warn { "ItemsAdder item '${button.namespaceId.value}' is unavailable, falling back to PAPER" }
+                    verbose { "ItemsAdder item '${button.namespaceId.value}' is unavailable, falling back to PAPER" }
                     ItemStack(Material.PAPER)
                 }
             }

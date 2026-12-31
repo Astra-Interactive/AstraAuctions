@@ -115,8 +115,8 @@ internal class DefaultAuctionComponent(
 
                 false -> onAuctionClicked(auction, clickType)
             }
+            loadItems()
             if (result) {
-                loadItems()
                 playerInteractionBridge.playSound(playerUUID) { config.sounds.sold }
             } else {
                 playerInteractionBridge.playSound(playerUUID) { config.sounds.fail }

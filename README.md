@@ -39,6 +39,7 @@ All of the following aliases open the **same** market and share the same subcomm
 |:---------------------------------|:--------------------------------------------------|:----------------------|
 | `/amarket`                       | Open the market GUI                               | —                     |
 | `/amarket players`               | Open the market grouped per player                | —                     |
+| `/amarket player <name>`         | Open the listings of one player, online or not    | —                     |
 | `/amarket sell <price> [amount]` | List the item in your hand (amount defaults to 1) | —                     |
 | `/amarketreload`                 | Reload config, translations and database          | `astra_market.reload` |
 
@@ -52,7 +53,7 @@ Additional permissions that gate in-GUI actions and limits:
 
 ### Using the GUI
 
-- **Left-click** an item — buy it (the price is transferred from you to the seller).
+- **Left-click** an item — buy it (you pay the price, the seller receives it minus the tax).
 - **Right-click** your own item — take it back into your inventory.
 - **Middle-click** an item — expire it into the owner's expired list (requires `astra_market.expire`).
 - **Sort** button — left/right-click to change the sort field and direction.
@@ -77,11 +78,11 @@ auction:
   max_auction_per_player: 5
   min_price: 10
   max_price: 1000000
-  # Reserved: tax is not applied to purchases yet
+  # Sales tax in percent (0-100), paid by the seller: the buyer pays the price, the seller gets it minus the tax
   tax_percent: 0
   announce: true
-  # Listing lifetime in milliseconds (default: 7 days). Older listings are auto-expired.
-  max_time_seconds: 604800000
+  # Listing lifetime in seconds (default: 7 days). Older listings are auto-expired.
+  max_time_seconds: 604800
   # The Vault currency id you want to use
   currency_id: null
 sounds:
@@ -122,8 +123,9 @@ Key options:
 | `use_compact_design`      | Use the compact inventory layout for the market GUI                                           |
 | `max_auction_per_player`  | Default cap on simultaneous listings per player (overridable via `astra_market.sell_max.<N>`) |
 | `min_price` / `max_price` | Allowed price range for a new listing                                                         |
+| `tax_percent`             | Sales tax in percent (0-100), paid by the seller; `0` means no tax                            |
 | `announce`                | Broadcast a message when a player lists a new item                                            |
-| `max_time_seconds`        | Listing lifetime in **milliseconds**; older listings are auto-expired                         |
+| `max_time_seconds`        | Listing lifetime in **seconds**; older listings are auto-expired                              |
 | `currency_id`             | Vault currency to use (when `null`, the default economy provider is used)                     |
 
 ### `database.yaml`

@@ -14,7 +14,7 @@ import ru.astrainteractive.klibs.mikro.core.logging.Logger
 internal class VaultCurrencyEconomyProviderResolver(
     private val plugin: JavaPlugin,
 ) : CurrencyEconomyProviderResolver,
-    Logger by JUtiltLogger("AstraMarket-CurrencyEconomyProviderResolver").withoutParentHandlers() {
+    Logger by JUtiltLogger("AstraMarket-CurrencyEconomyProviderResolver") {
     override fun findByCurrencyId(currencyId: CurrencyId): EconomyFacade? {
         val registrations = Bukkit.getServer().servicesManager.getRegistrations(Economy::class.java)
         info { "#findEconomyProviderByCurrency registrations: ${registrations.size}" }
