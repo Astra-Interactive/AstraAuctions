@@ -2,7 +2,6 @@ package ru.astrainteractive.astramarket.command.di
 
 import ru.astrainteractive.astralibs.command.api.registrar.CommandRegistrarContext
 import ru.astrainteractive.astralibs.command.api.registrar.registerWhenReady
-import ru.astrainteractive.astralibs.encoding.encoder.ObjectEncoder
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.astramarket.command.api.CommandExceptionHandler
 import ru.astrainteractive.astramarket.command.auction.command.AuctionCommandExecutor
@@ -17,7 +16,6 @@ interface CommandModule {
 
     class Default(
         private val coreModule: CoreModule,
-        objectEncoder: ObjectEncoder,
         bukkitRouterModule: RouterModule,
         marketViewModule: MarketViewModule,
         private val commandRegistrarContext: CommandRegistrarContext,
@@ -39,7 +37,6 @@ interface CommandModule {
                 dispatchers = coreModule.dispatchers,
                 createAuctionUseCase = marketViewModule.marketViewDomainModule.createAuctionUseCase,
                 ioScope = coreModule.ioScope,
-                objectEncoder = objectEncoder,
                 clock = coreModule.clock
             ),
             multiplatformCommand = coreModule.multiplatformCommand,

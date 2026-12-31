@@ -30,18 +30,21 @@ internal class RootModule(
         multiplatformCommand = MultiplatformCommand(PaperMultiplatformCommands())
     )
 
+    private val bukkitMarketDataModule = BukkitMarketDataModule(objectEncoder = coreModule.objectEncoder)
+
     val exposedModule: ExposedModule = ExposedModule(
         dispatchers = coreModule.dispatchers,
         yamlStringFormat = coreModule.yamlStringFormat,
         dataFolder = coreModule.lifecyclePlugin.dataFolder,
-        ioScope = coreModule.ioScope
+        ioScope = coreModule.ioScope,
+        legacyItemConverter = bukkitMarketDataModule.legacyItemConverter
     )
 
     val marketViewModule: MarketViewModule = MarketViewModule.Default(
         coreModule = coreModule,
         marketRepository = exposedModule.marketRepository,
-        marketDataModule = BukkitMarketDataModule(objectEncoder = coreModule.objectEncoder),
-        platformMarketDomainModule = BukkitMarketDomainModule(objectEncoder = coreModule.objectEncoder)
+        marketDataModule = bukkitMarketDataModule,
+        platformMarketDomainModule = BukkitMarketDomainModule()
     )
 
     val playersMarketViewModule: PlayersMarketViewModule = PlayersMarketViewModule.Default(
@@ -52,13 +55,11 @@ internal class RootModule(
     val bukkitRouterModule: BukkitRouterModule = BukkitRouterModule(
         coreModule = coreModule,
         marketViewModule = marketViewModule,
-        objectEncoder = coreModule.objectEncoder,
         playersMarketViewModule = playersMarketViewModule
     )
 
     val commandModule: CommandModule = CommandModule.Default(
         coreModule = coreModule,
-        objectEncoder = coreModule.objectEncoder,
         bukkitRouterModule = bukkitRouterModule,
         marketViewModule = marketViewModule,
         commandRegistrarContext = PaperCommandRegistrarContext(mainScope = coreModule.unconfinedScope, plugin = plugin),

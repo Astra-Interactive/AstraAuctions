@@ -3,7 +3,6 @@
 package ru.astrainteractive.astramarket.gui.bukkit.router
 
 import kotlinx.coroutines.launch
-import ru.astrainteractive.astralibs.encoding.encoder.ObjectEncoder
 import ru.astrainteractive.astralibs.server.player.BukkitOnlineKPlayer
 import ru.astrainteractive.astramarket.core.di.CoreModule
 import ru.astrainteractive.astramarket.gui.api.market.di.MarketViewModule
@@ -18,18 +17,13 @@ import ru.astrainteractive.klibs.mikro.core.util.tryCast
 internal class BukkitGuiRouter(
     private val coreModule: CoreModule,
     private val marketViewModule: MarketViewModule,
-    private val objectEncoder: ObjectEncoder,
     private val buttonItemResolver: ButtonItemResolver,
     private val playersMarketViewModule: PlayersMarketViewModule
 ) : GuiRouter {
 
     override fun navigate(route: GuiRouter.Route) {
         coreModule.ioScope.launch(coreModule.dispatchers.Main) {
-            val buttonContext = ButtonContext.Default(
-                coreModule = coreModule,
-                objectEncoder = objectEncoder,
-                locale = route.inventoryOwner.locale
-            )
+            val buttonContext = ButtonContext.Default(coreModule = coreModule, locale = route.inventoryOwner.locale)
             val menu = when (route) {
                 is GuiRouter.Route.Slots -> {
                     SlotsGui(

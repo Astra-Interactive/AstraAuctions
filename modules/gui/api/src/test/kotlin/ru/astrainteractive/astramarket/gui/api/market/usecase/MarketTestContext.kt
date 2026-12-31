@@ -1,6 +1,5 @@
 package ru.astrainteractive.astramarket.gui.api.market.usecase
 
-import ru.astrainteractive.astralibs.encoding.model.EncodedObject
 import ru.astrainteractive.astramarket.core.settings.model.PluginConfig
 import ru.astrainteractive.astramarket.core.settings.model.PluginTranslation
 import ru.astrainteractive.astramarket.data.dao.market.fake.FakeMarketRepository
@@ -40,7 +39,7 @@ class MarketTestContext(
                 minecraftUuid = owner.toString(),
                 minecraftUsername = "Seller",
                 time = Instant.fromEpochMilliseconds(0),
-                item = EncodedObject.ByteArray(byteArrayOf(1)),
+                item = "item",
                 price = price,
                 expired = false
             )

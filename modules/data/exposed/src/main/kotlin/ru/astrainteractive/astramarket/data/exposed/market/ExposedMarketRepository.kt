@@ -17,7 +17,6 @@ import org.jetbrains.exposed.v1.jdbc.insertAndGetId
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.update
-import ru.astrainteractive.astralibs.encoding.model.EncodedObject
 import ru.astrainteractive.astramarket.data.dao.market.api.MarketRepository
 import ru.astrainteractive.astramarket.data.dao.market.model.MarketSlot
 import ru.astrainteractive.astramarket.data.dao.market.model.MarketStorageError
@@ -56,8 +55,8 @@ internal class ExposedMarketRepository(
             time = Instant.fromEpochMilliseconds(resultRow[AuctionTable.time]),
             minecraftUuid = resultRow[AuctionTable.minecraftUuid],
             minecraftUsername = resultRow[AuctionTable.minecraftUsername],
-            item = EncodedObject.ByteArray(resultRow[AuctionTable.item]),
-            price = resultRow[AuctionTable.price],
+            item = resultRow[AuctionTable.item],
+            price = resultRow[AuctionTable.price].toFloat(),
             expired = resultRow[AuctionTable.expired]
         )
     }
@@ -68,8 +67,8 @@ internal class ExposedMarketRepository(
                 statement[AuctionTable.minecraftUuid] = marketSlot.minecraftUuid
                 statement[AuctionTable.minecraftUsername] = marketSlot.minecraftUsername
                 statement[AuctionTable.time] = marketSlot.time.toEpochMilliseconds()
-                statement[AuctionTable.item] = marketSlot.item.value
-                statement[AuctionTable.price] = marketSlot.price
+                statement[AuctionTable.item] = marketSlot.item
+                statement[AuctionTable.price] = marketSlot.price.toDouble()
                 statement[AuctionTable.expired] = marketSlot.expired
             }.value
         }

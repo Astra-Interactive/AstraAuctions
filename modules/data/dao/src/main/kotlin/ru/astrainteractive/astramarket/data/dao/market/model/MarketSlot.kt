@@ -2,7 +2,6 @@
 
 package ru.astrainteractive.astramarket.data.dao.market.model
 
-import ru.astrainteractive.astralibs.encoding.model.EncodedObject
 import java.util.UUID
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -12,7 +11,7 @@ data class MarketSlot(
     val minecraftUuid: String,
     val minecraftUsername: String,
     val time: Instant,
-    val item: EncodedObject.ByteArray,
+    val item: String,
     val price: Float,
     val expired: Boolean,
 ) {

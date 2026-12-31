@@ -4,7 +4,6 @@ import kotlinx.coroutines.flow.flowOf
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import ru.astrainteractive.astralibs.encoding.model.EncodedObject
 import ru.astrainteractive.astramarket.data.dao.market.model.MarketSlot
 import ru.astrainteractive.astramarket.data.exposed.table.AuctionTable
 import ru.astrainteractive.klibs.mikro.core.dispatchers.DefaultKotlinDispatchers
@@ -34,6 +33,7 @@ internal class TestContext {
         uuid: String = "550e8400-e29b-41d4-a716-446655440000",
         username: String = "TestPlayer",
         price: Float = 100.0f,
+        item: String = "test_item",
         expired: Boolean = false,
         timeOffset: Duration = Duration.ZERO
     ): MarketSlot {
@@ -42,7 +42,7 @@ internal class TestContext {
             minecraftUuid = uuid,
             minecraftUsername = username,
             time = Clock.System.now() + timeOffset,
-            item = EncodedObject.ByteArray("test_item".toByteArray()),
+            item = item,
             price = price,
             expired = expired
         )

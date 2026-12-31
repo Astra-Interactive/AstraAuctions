@@ -58,6 +58,20 @@ class ExposedMarketRepositoryTest {
     }
 
     @Test
+    fun GIVEN_item_of_a_hundred_thousand_characters_WHEN_get_slot_by_id_THEN_item_is_whole(): TestResult {
+        return runTest {
+            withTestContext {
+                val slot = createMarketSlot(item = "item".repeat(25_000))
+                val insertedId = marketRepository.insertSlot(slot).getOrThrow()
+
+                val retrieved = marketRepository.loadSlot(insertedId).getOrThrow()
+
+                assertEquals(slot.item, retrieved?.item)
+            }
+        }
+    }
+
+    @Test
     fun GIVEN_non_existent_id_WHEN_get_slot_THEN_returns_no_slot(): TestResult {
         return runTest {
             withTestContext {
