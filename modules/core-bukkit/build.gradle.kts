@@ -19,6 +19,10 @@ dependencies {
     implementation(libs.minecraft.astralibs.menu.bukkit)
     implementation(libs.minecraft.bstats)
     implementation(projects.modules.core)
+
+    testImplementation(libs.minecraft.mockbukkit)
+    testImplementation(libs.minecraft.paper.api)
+    testImplementation(libs.tests.kotlin.test)
 }
 
 linter {

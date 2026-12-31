@@ -15,8 +15,10 @@ import org.jetbrains.exposed.v1.jdbc.transactions.TransactionManager
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.astralibs.util.parseOrWriteIntoDefault
+import ru.astrainteractive.astramarket.data.dao.market.api.LegacyItemConverter
 import ru.astrainteractive.astramarket.data.dao.market.api.MarketRepository
 import ru.astrainteractive.astramarket.data.exposed.market.ExposedMarketRepository
+import ru.astrainteractive.astramarket.data.exposed.market.LegacyAuctionImporter
 import ru.astrainteractive.astramarket.data.exposed.model.DatabaseConfig
 import ru.astrainteractive.astramarket.data.exposed.table.AuctionTable
 import ru.astrainteractive.klibs.kstorage.api.asStateFlowMutableKrate
@@ -31,8 +33,11 @@ class ExposedModule(
     dispatchers: KotlinDispatchers,
     yamlStringFormat: StringFormat,
     dataFolder: File,
-    ioScope: CoroutineScope
+    ioScope: CoroutineScope,
+    legacyItemConverter: LegacyItemConverter
 ) {
+    private val legacyAuctionImporter = LegacyAuctionImporter(legacyItemConverter)
+
     private val defaultConfig = DatabaseConfig(DatabaseConfiguration.H2(dataFolder.resolve("database").absolutePath))
 
     private val dbConfig = DefaultMutableKrate(
@@ -54,6 +59,7 @@ class ExposedModule(
             transaction(database) {
                 SchemaUtils.create(AuctionTable)
             }
+            legacyAuctionImporter.importLots(database)
         }
         .shareIn(
             scope = ioScope,

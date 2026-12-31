@@ -2,7 +2,6 @@
 
 package ru.astrainteractive.astramarket.data.dao.market.util
 
-import ru.astrainteractive.astralibs.encoding.model.EncodedObject
 import ru.astrainteractive.astramarket.data.dao.market.model.MarketSlot
 import ru.astrainteractive.astramarket.data.dao.market.model.PlayerAndSlots
 import java.util.UUID
@@ -20,7 +19,7 @@ class ListExtTest {
             minecraftUuid = owner.toString(),
             minecraftUsername = username,
             time = Instant.fromEpochMilliseconds(0),
-            item = EncodedObject.ByteArray(byteArrayOf()),
+            item = "",
             price = 10f,
             expired = false
         )

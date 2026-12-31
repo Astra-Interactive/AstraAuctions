@@ -5,20 +5,19 @@ package ru.astrainteractive.astramarket.gui.bukkit.market.bukkit
 import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
-import ru.astrainteractive.astralibs.encoding.encoder.ObjectEncoder
 import ru.astrainteractive.astralibs.server.permission.asKPermissible
+import ru.astrainteractive.astramarket.core.item.ItemStackSerializer
 import ru.astrainteractive.astramarket.core.settings.model.PluginPermission
 import ru.astrainteractive.astramarket.data.dao.market.model.MarketSlot
 import ru.astrainteractive.astramarket.gui.api.market.api.AuctionsBridge
-import ru.astrainteractive.astramarket.gui.bukkit.util.toItemStack
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import java.util.UUID
 
 @Suppress("TooManyFunctions")
-internal class BukkitAuctionsBridge(
-    private val objectEncoder: ObjectEncoder,
-) : AuctionsBridge, Logger by JUtiltLogger("AstraMarket-BukkitAuctionsBridge").withoutParentHandlers() {
+internal class BukkitAuctionsBridge :
+    AuctionsBridge,
+    Logger by JUtiltLogger("AstraMarket-BukkitAuctionsBridge").withoutParentHandlers() {
 
     private fun ItemStack.displayNameOrMaterialName(): String {
         val name = itemMeta?.displayName
@@ -32,13 +31,13 @@ internal class BukkitAuctionsBridge(
     }
 
     override suspend fun addItemToInventory(marketSlot: MarketSlot, uuid: UUID) {
-        objectEncoder.toItemStack(marketSlot.item)
+        ItemStackSerializer.decodeFromString(marketSlot.item)
             .onFailure { error { "#addItemToInventory could not deserialize item" } }
             .onSuccess { itemStack -> Bukkit.getPlayer(uuid)?.inventory?.addItem(itemStack) }
     }
 
     override suspend fun itemDesc(marketSlot: MarketSlot): String {
-        return objectEncoder.toItemStack(marketSlot.item)
+        return ItemStackSerializer.decodeFromString(marketSlot.item)
             .onFailure { error { "#itemDesc could not deserialize item" } }
             .getOrNull()
             ?.displayNameOrMaterialName()
@@ -54,7 +53,7 @@ internal class BukkitAuctionsBridge(
     }
 
     override fun isItemValid(marketSlot: MarketSlot): Boolean {
-        val itemStack = objectEncoder.toItemStack(marketSlot.item).getOrNull()
+        val itemStack = ItemStackSerializer.decodeFromString(marketSlot.item).getOrNull()
         return itemStack != null && itemStack.type != Material.AIR
     }
 

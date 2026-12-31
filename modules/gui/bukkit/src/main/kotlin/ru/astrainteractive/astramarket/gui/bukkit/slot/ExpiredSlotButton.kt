@@ -7,9 +7,9 @@ import ru.astrainteractive.astralibs.menu.slot.addLore
 import ru.astrainteractive.astralibs.menu.slot.setIndex
 import ru.astrainteractive.astralibs.menu.slot.setItemStack
 import ru.astrainteractive.astralibs.menu.slot.setOnClickListener
+import ru.astrainteractive.astramarket.core.item.ItemStackSerializer
 import ru.astrainteractive.astramarket.data.dao.market.model.MarketSlot
 import ru.astrainteractive.astramarket.gui.bukkit.context.api.ButtonContext
-import ru.astrainteractive.astramarket.gui.bukkit.util.toItemStack
 import ru.astrainteractive.astramarket.gui.bukkit.util.toTimeAgoComponent
 import java.util.UUID
 
@@ -22,7 +22,7 @@ internal fun ButtonContext.expiredSlot(
     hasExpirePermission: Boolean,
     hasRemovePermission: Boolean
 ): InventorySlot? {
-    val itemStack = objectEncoder.toItemStack(auctionItem.item)
+    val itemStack = ItemStackSerializer.decodeFromString(auctionItem.item)
         .onFailure { error { "#expiredSlot could not deserialize item" } }
         .getOrNull()
         ?: return null

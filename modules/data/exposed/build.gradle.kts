@@ -17,6 +17,7 @@ dependencies {
     implementation(libs.minecraft.astralibs.core)
     implementation(projects.modules.data.dao)
     testImplementation(libs.driver.h2)
+    testImplementation(libs.driver.jdbc)
     testImplementation(libs.kotlin.coroutines.test)
     testImplementation(libs.tests.kotlin.test)
 }

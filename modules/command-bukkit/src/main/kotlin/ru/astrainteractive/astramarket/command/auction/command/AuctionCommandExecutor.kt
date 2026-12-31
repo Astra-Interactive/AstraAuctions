@@ -3,7 +3,7 @@ package ru.astrainteractive.astramarket.command.auction.command
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
-import ru.astrainteractive.astralibs.encoding.encoder.ObjectEncoder
+import ru.astrainteractive.astramarket.core.item.ItemStackSerializer
 import ru.astrainteractive.astramarket.data.dao.market.model.MarketSlot
 import ru.astrainteractive.astramarket.gui.api.market.usecase.CreateAuctionUseCase
 import ru.astrainteractive.astramarket.gui.api.router.api.GuiRouter
@@ -20,7 +20,6 @@ internal class AuctionCommandExecutor(
     private val router: GuiRouter,
     private val dispatchers: KotlinDispatchers,
     private val ioScope: CoroutineScope,
-    private val objectEncoder: ObjectEncoder,
     private val createAuctionUseCase: CreateAuctionUseCase,
     private val clock: Clock
 ) : Logger by JUtiltLogger("AstraMarket-AuctionCommandExecutor").withoutParentHandlers() {
@@ -50,9 +49,9 @@ internal class AuctionCommandExecutor(
                 val itemInstance = input.itemInstance
                 val calculatedAmount = max(min(itemInstance.amount, input.amount), 1)
                 val clonedItem = itemInstance.clone().apply { amount = calculatedAmount }
-                val encodedItem = runCatching { objectEncoder.toByteArray(clonedItem) }
+                val encodedItem = runCatching { ItemStackSerializer.encodeToString(clonedItem) }
                     .propagateCancellationException()
-                    .onFailure { error { "#execute could not deserialize item" } }
+                    .onFailure { error { "#execute could not serialize item" } }
                     .getOrNull()
                     ?: return@launch
 

@@ -2,7 +2,6 @@
 
 package ru.astrainteractive.astramarket.data.dao.market.model
 
-import ru.astrainteractive.astralibs.encoding.model.EncodedObject
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertFalse
@@ -18,7 +17,7 @@ class MarketSlotTest {
         minecraftUuid = "550e8400-e29b-41d4-a716-446655440001",
         minecraftUsername = "Trader",
         time = listedAt,
-        item = EncodedObject.ByteArray(byteArrayOf()),
+        item = "",
         price = 10f,
         expired = false
     )
