@@ -3,6 +3,7 @@
 package ru.astrainteractive.astramarket.data.exposed.market
 
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.runTest
 import org.jetbrains.exposed.v1.jdbc.Database
@@ -223,6 +224,7 @@ class ExposedMarketRepositoryTest {
         return runTest {
             val repository = ExposedMarketRepository(
                 databaseFlow = flow<Database> { error("database is down") },
+                mutex = Mutex(),
                 dispatchers = DefaultKotlinDispatchers
             )
 

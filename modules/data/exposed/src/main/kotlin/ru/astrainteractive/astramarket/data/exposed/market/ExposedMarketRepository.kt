@@ -28,10 +28,10 @@ import kotlin.time.Instant
 
 internal class ExposedMarketRepository(
     private val databaseFlow: Flow<Database>,
+    private val mutex: Mutex,
     private val dispatchers: KotlinDispatchers
 ) : MarketRepository,
     Logger by JUtiltLogger("AstraMarket-ExposedMarketRepository").withoutParentHandlers() {
-    private val mutex = Mutex()
 
     private suspend fun <T> query(tag: String, statement: JdbcTransaction.() -> T): Result<T> {
         return try {
