@@ -1,13 +1,14 @@
 package ru.astrainteractive.astramarket.data.exposed.di
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.serialization.StringFormat
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils
@@ -24,10 +25,13 @@ import ru.astrainteractive.astramarket.data.exposed.table.AuctionTable
 import ru.astrainteractive.klibs.kstorage.api.asStateFlowMutableKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
+import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
+import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import ru.astrainteractive.klibs.mikro.exposed.model.DatabaseConfiguration
 import ru.astrainteractive.klibs.mikro.exposed.util.connectAsFlow
 import java.io.File
 import java.sql.Connection
+import kotlin.time.Duration.Companion.seconds
 
 class ExposedModule(
     dispatchers: KotlinDispatchers,
@@ -35,7 +39,7 @@ class ExposedModule(
     dataFolder: File,
     ioScope: CoroutineScope,
     legacyItemConverter: LegacyItemConverter
-) {
+) : Logger by JUtiltLogger("AstraMarket-ExposedModule") {
     private val legacyAuctionImporter = LegacyAuctionImporter(legacyItemConverter)
 
     private val defaultConfig = DatabaseConfig(DatabaseConfiguration.H2(dataFolder.resolve("database").absolutePath))
@@ -50,16 +54,22 @@ class ExposedModule(
         }
     ).asStateFlowMutableKrate()
 
+    private val mutex = Mutex()
+
     private val databaseFlow: Flow<Database> = dbConfig.cachedStateFlow
         .map(::databaseConfiguration)
-        .distinctUntilChanged()
-        .flatMapLatest(::connectDatabase)
+        .connectAsFlow(mutex)
         .onEach { database ->
-            TransactionManager.manager.defaultIsolationLevel = Connection.TRANSACTION_SERIALIZABLE
+            TransactionManager.managerFor(database).defaultIsolationLevel = Connection.TRANSACTION_SERIALIZABLE
             transaction(database) {
                 SchemaUtils.create(AuctionTable)
             }
             legacyAuctionImporter.importLots(database)
+        }
+        .retryWhen { t, _ ->
+            error(t) { "#databaseFlow could not open the database, next attempt in 5 seconds" }
+            delay(5.seconds)
+            true
         }
         .shareIn(
             scope = ioScope,
@@ -69,6 +79,7 @@ class ExposedModule(
 
     val marketRepository: MarketRepository = ExposedMarketRepository(
         databaseFlow = databaseFlow,
+        mutex = mutex,
         dispatchers = dispatchers
     )
 
@@ -79,9 +90,5 @@ class ExposedModule(
 
     private fun databaseConfiguration(config: DatabaseConfig): DatabaseConfiguration {
         return config.configuration
-    }
-
-    private fun connectDatabase(configuration: DatabaseConfiguration): Flow<Database> {
-        return configuration.connectAsFlow()
     }
 }

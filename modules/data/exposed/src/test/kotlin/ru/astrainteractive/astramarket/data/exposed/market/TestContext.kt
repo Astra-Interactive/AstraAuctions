@@ -1,6 +1,7 @@
 package ru.astrainteractive.astramarket.data.exposed.market
 
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.sync.Mutex
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
@@ -16,6 +17,7 @@ internal class TestContext {
     val database = Database.connect(url = "jdbc:h2:${tempDir.absolutePath}/test", driver = "org.h2.Driver")
     val marketRepository = ExposedMarketRepository(
         databaseFlow = flowOf(database),
+        mutex = Mutex(),
         dispatchers = DefaultKotlinDispatchers
     )
 

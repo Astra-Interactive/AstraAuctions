@@ -1,6 +1,7 @@
 package ru.astrainteractive.astramarket.data.exposed.market
 
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.runTest
 import org.jetbrains.exposed.v1.jdbc.Database
@@ -87,7 +88,11 @@ internal class LegacyAuctionImporterTest {
     private fun Database.startPlugin(converter: LegacyItemConverter = textConverter): ExposedMarketRepository {
         transaction(this) { SchemaUtils.create(AuctionTable) }
         LegacyAuctionImporter(converter).importLots(this)
-        return ExposedMarketRepository(databaseFlow = flowOf(this), dispatchers = DefaultKotlinDispatchers)
+        return ExposedMarketRepository(
+            databaseFlow = flowOf(this),
+            mutex = Mutex(),
+            dispatchers = DefaultKotlinDispatchers
+        )
     }
 
     private suspend fun ExposedMarketRepository.loadAll(): List<MarketSlot> {
