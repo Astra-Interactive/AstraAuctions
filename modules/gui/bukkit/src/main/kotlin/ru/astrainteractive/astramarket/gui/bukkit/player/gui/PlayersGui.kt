@@ -36,6 +36,7 @@ import ru.astrainteractive.astralibs.skin.api.SkinSource
 import ru.astrainteractive.astralibs.skin.api.skinsFlow
 import ru.astrainteractive.astralibs.skin.model.PlayerSkin
 import ru.astrainteractive.astralibs.skin.model.SkinOwner
+import ru.astrainteractive.astramarket.data.dao.market.model.PlayerAndSlots
 import ru.astrainteractive.astramarket.gui.api.player.component.PlayersMarketComponent
 import ru.astrainteractive.astramarket.gui.api.router.api.GuiRouter
 import ru.astrainteractive.astramarket.gui.bukkit.context.api.ButtonContext
@@ -152,7 +153,7 @@ internal class PlayersGui(
                 .filter { playerAndSlots -> playerAndSlots.slots.any { slot -> slot.expired == model.isExpired } }
                 .drop(paginatorContext.indexOfSlot(0))
                 .take(paginatorContext.maxItemsPerPage)
-                .map { playerAndSlots -> playerAndSlots.toSkinOwner() }
+                .map(PlayerAndSlots::toSkinOwner)
         }
     )
 
@@ -161,7 +162,7 @@ internal class PlayersGui(
         visibleSkinOwners
             .distinctUntilChanged()
             .flatMapLatest { owners -> skinSource.skinsFlow(owners) }
-            .filter { loaded -> loaded.isNotEmpty() }
+            .filter(Map<SkinOwner, PlayerSkin>::isNotEmpty)
             .flowOn(dispatchers.IO)
             .conflate()
             .shareIn(
