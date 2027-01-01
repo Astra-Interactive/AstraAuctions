@@ -31,6 +31,7 @@ dependencies {
     shadow(libs.minecraft.astralibs.core)
     shadow(libs.minecraft.astralibs.bukkit.core)
     shadow(libs.minecraft.astralibs.menu.bukkit)
+    shadow(libs.minecraft.astralibs.skin.bukkit)
     shadow(libs.minecraft.bstats)
 
     shadow(projects.modules.data.dao)

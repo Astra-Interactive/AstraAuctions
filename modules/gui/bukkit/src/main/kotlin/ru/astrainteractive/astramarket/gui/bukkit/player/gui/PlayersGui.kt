@@ -1,10 +1,12 @@
 package ru.astrainteractive.astramarket.gui.bukkit.player.gui
 
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.withContext
 import net.kyori.adventure.text.Component
+import org.bukkit.Bukkit
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
 import ru.astrainteractive.astralibs.coroutines.withTimings
@@ -20,6 +22,8 @@ import ru.astrainteractive.astralibs.menu.paginator.model.isFirstPage
 import ru.astrainteractive.astralibs.menu.paginator.model.isLastPage
 import ru.astrainteractive.astralibs.menu.slot.InventorySlot
 import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
+import ru.astrainteractive.astralibs.skin.component.HeadSkinsComponent
+import ru.astrainteractive.astralibs.skin.model.HeadOwner
 import ru.astrainteractive.astramarket.gui.api.player.component.PlayersMarketComponent
 import ru.astrainteractive.astramarket.gui.api.router.api.GuiRouter
 import ru.astrainteractive.astramarket.gui.bukkit.context.api.ButtonContext
@@ -45,13 +49,14 @@ internal class PlayersGui(
     private val dispatchers: KotlinDispatchers,
     private val playersMarketComponent: PlayersMarketComponent,
     private val router: GuiRouter,
+    private val headSkinsComponent: HeadSkinsComponent
 ) : InventoryMenu() {
     private val config get() = buttonContext.config
     private val translation get() = buttonContext.pluginTranslation
 
     override val inventorySize: InventorySize = InventorySize.XL
 
-    override val childComponents = listOf(playersMarketComponent)
+    override val childComponents: List<CoroutineScope> = listOf(playersMarketComponent, headSkinsComponent)
     override val menuScope = CoroutineFeature.Default(dispatchers.Main).withTimings()
     private val inventoryMap by lazy { auctionInventoryLayout(config.auction.useCompactDesign) }
 
@@ -125,6 +130,22 @@ internal class PlayersGui(
             click = { inventoryOwner.closeInventory() }
         )
 
+    private val visibleHeadOwners: List<HeadOwner>
+        get() {
+            val model = playersMarketComponent.model.value
+            return model.playersAndSlots
+                .filter { playerAndSlots -> playerAndSlots.slots.any { slot -> slot.expired == model.isExpired } }
+                .drop(paginator.context.indexOfSlot(0))
+                .take(paginator.context.maxItemsPerPage)
+                .map { playerAndSlots ->
+                    HeadOwner(
+                        uuid = playerAndSlots.minecraftUUID,
+                        name = playerAndSlots.minecraftUsername
+                            .ifEmpty { Bukkit.getOfflinePlayer(playerAndSlots.minecraftUUID).name.orEmpty() }
+                    )
+                }
+        }
+
     private val slots: List<InventorySlot>
         get() {
             var itemIndex = 0
@@ -142,6 +163,7 @@ internal class PlayersGui(
                     playerAndSlots = items,
                     index = slotIndex,
                     isExpired = playersMarketComponent.model.value.isExpired,
+                    skin = headSkinsComponent.skins.value[items.minecraftUUID],
                     click = {
                         val route = GuiRouter.Route.Slots(
                             inventoryOwner = inventoryOwner,
@@ -178,6 +200,7 @@ internal class PlayersGui(
         setInventorySlot(backButton)
         setInventorySlot(displayTypeButton)
         setInventorySlot(slots)
+        headSkinsComponent.onHeadsShown(visibleHeadOwners)
     }
 
     override fun onInventoryOpenEvent(e: InventoryOpenEvent) {
@@ -189,6 +212,10 @@ internal class PlayersGui(
         paginator.paginatorContextStateFlow
             .drop(1)
             .onEach { withContext(dispatchers.Main) { render() } }
+            .launchIn(menuScope)
+
+        headSkinsComponent.skinArrivals
+            .onEach { render() }
             .launchIn(menuScope)
     }
 }

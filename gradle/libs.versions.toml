@@ -114,6 +114,7 @@ minecraft-astralibs-menu-bukkit = { module = "ru.astrainteractive.astralibs:menu
 minecraft-astralibs-minecraft-core = { module = "ru.astrainteractive.astralibs:core-minecraft", version.ref = "minecraft-astralibs" }
 minecraft-astralibs-neoforge-core = { module = "ru.astrainteractive.astralibs:core-neoforge", version.ref = "minecraft-astralibs" }
 minecraft-astralibs-orm = { module = "ru.astrainteractive.astralibs:orm", version.ref = "minecraft-astralibs" }
+minecraft-astralibs-skin-bukkit = { module = "ru.astrainteractive.astralibs:skin-bukkit", version.ref = "minecraft-astralibs" }
 minecraft-authlib = { module = "com.mojang:authlib", version.ref = "minecraft-authlib" }
 minecraft-brigadier = { module = "com.mojang:brigadier", version.ref = "minecraft-brigadier" }
 minecraft-bstats = { module = "org.bstats:bstats-bukkit", version.ref = "minecraft-bstats" }
