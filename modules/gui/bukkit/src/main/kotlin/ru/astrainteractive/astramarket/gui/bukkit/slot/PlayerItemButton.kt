@@ -11,6 +11,8 @@ import ru.astrainteractive.astralibs.menu.slot.editMeta
 import ru.astrainteractive.astralibs.menu.slot.setIndex
 import ru.astrainteractive.astralibs.menu.slot.setMaterial
 import ru.astrainteractive.astralibs.menu.slot.setOnClickListener
+import ru.astrainteractive.astralibs.skin.model.PlayerSkin
+import ru.astrainteractive.astralibs.skin.util.applySkin
 import ru.astrainteractive.astramarket.data.dao.market.model.MarketSlot
 import ru.astrainteractive.astramarket.data.dao.market.model.PlayerAndSlots
 import ru.astrainteractive.astramarket.gui.bukkit.context.api.ButtonContext
@@ -20,16 +22,16 @@ internal fun ButtonContext.playerItem(
     index: Int,
     click: Click,
     isExpired: Boolean,
-    playerAndSlots: PlayerAndSlots
+    playerAndSlots: PlayerAndSlots,
+    skin: PlayerSkin?
 ): InventorySlot {
     return InventorySlot.Builder()
         .setIndex(index)
         .setMaterial(Material.PLAYER_HEAD)
         .editMeta {
+            if (skin == null) return@editMeta
             this as SkullMeta
-            val offlinePlayer = Bukkit.getOfflinePlayer(playerAndSlots.minecraftUUID)
-            if (!offlinePlayer.hasPlayedBefore()) return@editMeta
-            owningPlayer = offlinePlayer
+            applySkin(playerAndSlots.minecraftUUID, skin)
         }
         .editMeta {
             val ownerName = playerAndSlots.minecraftUsername

@@ -4,6 +4,7 @@ package ru.astrainteractive.astramarket.gui.bukkit.router
 
 import kotlinx.coroutines.launch
 import ru.astrainteractive.astralibs.server.player.BukkitOnlineKPlayer
+import ru.astrainteractive.astralibs.skin.api.SkinSource
 import ru.astrainteractive.astramarket.core.di.CoreModule
 import ru.astrainteractive.astramarket.gui.api.market.di.MarketViewModule
 import ru.astrainteractive.astramarket.gui.api.player.di.PlayersMarketViewModule
@@ -18,7 +19,8 @@ internal class BukkitGuiRouter(
     private val coreModule: CoreModule,
     private val marketViewModule: MarketViewModule,
     private val buttonItemResolver: ButtonItemResolver,
-    private val playersMarketViewModule: PlayersMarketViewModule
+    private val playersMarketViewModule: PlayersMarketViewModule,
+    private val skinSource: SkinSource
 ) : GuiRouter {
 
     override fun navigate(route: GuiRouter.Route) {
@@ -49,7 +51,8 @@ internal class BukkitGuiRouter(
                         buttonItemResolver = buttonItemResolver,
                         playersMarketComponent = playersMarketViewModule.buildPlayersMarketComponent(
                             isExpired = route.isExpired
-                        )
+                        ),
+                        skinSource = skinSource
                     )
                 }
             }
