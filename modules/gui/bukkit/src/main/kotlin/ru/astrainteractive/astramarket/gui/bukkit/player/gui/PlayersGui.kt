@@ -1,9 +1,16 @@
 package ru.astrainteractive.astramarket.gui.bukkit.player.gui
 
-import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
@@ -22,8 +29,9 @@ import ru.astrainteractive.astralibs.menu.paginator.model.isFirstPage
 import ru.astrainteractive.astralibs.menu.paginator.model.isLastPage
 import ru.astrainteractive.astralibs.menu.slot.InventorySlot
 import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
-import ru.astrainteractive.astralibs.skin.component.HeadSkinsComponent
-import ru.astrainteractive.astralibs.skin.model.HeadOwner
+import ru.astrainteractive.astralibs.skin.api.SkinSource
+import ru.astrainteractive.astralibs.skin.model.PlayerSkin
+import ru.astrainteractive.astralibs.skin.model.SkinOwner
 import ru.astrainteractive.astramarket.gui.api.player.component.PlayersMarketComponent
 import ru.astrainteractive.astramarket.gui.api.router.api.GuiRouter
 import ru.astrainteractive.astramarket.gui.bukkit.context.api.ButtonContext
@@ -36,11 +44,14 @@ import ru.astrainteractive.astramarket.gui.bukkit.slot.playerItem
 import ru.astrainteractive.astramarket.gui.bukkit.slot.playersSort
 import ru.astrainteractive.astramarket.gui.bukkit.slot.prevPage
 import ru.astrainteractive.astramarket.gui.bukkit.slot.slotsType
+import ru.astrainteractive.astramarket.gui.bukkit.usecase.LoadSkinsUseCase
 import ru.astrainteractive.astramarket.gui.bukkit.util.auctionInventoryLayout
 import ru.astrainteractive.astramarket.gui.bukkit.util.closeInventory
 import ru.astrainteractive.astramarket.gui.bukkit.util.playSound
 import ru.astrainteractive.klibs.mikro.core.coroutines.CoroutineFeature
 import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
+import java.util.UUID
+import kotlin.time.Duration.Companion.milliseconds
 
 internal class PlayersGui(
     private val inventoryOwner: OnlineKPlayer,
@@ -49,14 +60,14 @@ internal class PlayersGui(
     private val dispatchers: KotlinDispatchers,
     private val playersMarketComponent: PlayersMarketComponent,
     private val router: GuiRouter,
-    private val headSkinsComponent: HeadSkinsComponent
+    skinSource: SkinSource
 ) : InventoryMenu() {
     private val config get() = buttonContext.config
     private val translation get() = buttonContext.pluginTranslation
 
     override val inventorySize: InventorySize = InventorySize.XL
 
-    override val childComponents: List<CoroutineScope> = listOf(playersMarketComponent, headSkinsComponent)
+    override val childComponents = listOf(playersMarketComponent)
     override val menuScope = CoroutineFeature.Default(dispatchers.Main).withTimings()
     private val inventoryMap by lazy { auctionInventoryLayout(config.auction.useCompactDesign) }
 
@@ -130,21 +141,35 @@ internal class PlayersGui(
             click = { inventoryOwner.closeInventory() }
         )
 
-    private val visibleHeadOwners: List<HeadOwner>
-        get() {
-            val model = playersMarketComponent.model.value
-            return model.playersAndSlots
+    private val loadSkinsUseCase = LoadSkinsUseCase(skinSource)
+
+    private val visibleSkinOwners: Flow<List<SkinOwner>>
+        get() = combine(
+            playersMarketComponent.model,
+            paginator.paginatorContextStateFlow
+        ) { model, paginatorContext ->
+            model.playersAndSlots
                 .filter { playerAndSlots -> playerAndSlots.slots.any { slot -> slot.expired == model.isExpired } }
-                .drop(paginator.context.indexOfSlot(0))
-                .take(paginator.context.maxItemsPerPage)
+                .drop(paginatorContext.indexOfSlot(0))
+                .take(paginatorContext.maxItemsPerPage)
                 .map { playerAndSlots ->
-                    HeadOwner(
+                    SkinOwner(
                         uuid = playerAndSlots.minecraftUUID,
                         name = playerAndSlots.minecraftUsername
                             .ifEmpty { Bukkit.getOfflinePlayer(playerAndSlots.minecraftUUID).name.orEmpty() }
                     )
                 }
         }
+
+    private val skins: StateFlow<Map<UUID, PlayerSkin>> by lazy {
+        loadSkinsUseCase.invoke(visibleSkinOwners)
+            .flowOn(dispatchers.IO)
+            .stateIn(
+                scope = menuScope,
+                started = SharingStarted.Eagerly,
+                initialValue = emptyMap()
+            )
+    }
 
     private val slots: List<InventorySlot>
         get() {
@@ -163,7 +188,7 @@ internal class PlayersGui(
                     playerAndSlots = items,
                     index = slotIndex,
                     isExpired = playersMarketComponent.model.value.isExpired,
-                    skin = headSkinsComponent.skins.value[items.minecraftUUID],
+                    skin = skins.value[items.minecraftUUID],
                     click = {
                         val route = GuiRouter.Route.Slots(
                             inventoryOwner = inventoryOwner,
@@ -200,7 +225,6 @@ internal class PlayersGui(
         setInventorySlot(backButton)
         setInventorySlot(displayTypeButton)
         setInventorySlot(slots)
-        headSkinsComponent.onHeadsShown(visibleHeadOwners)
     }
 
     override fun onInventoryOpenEvent(e: InventoryOpenEvent) {
@@ -214,8 +238,16 @@ internal class PlayersGui(
             .onEach { withContext(dispatchers.Main) { render() } }
             .launchIn(menuScope)
 
-        headSkinsComponent.skinArrivals
-            .onEach { render() }
+        skins
+            .filter { loaded -> loaded.isNotEmpty() }
+            .onEach {
+                render()
+                delay(SKINS_RENDER_INTERVAL)
+            }
             .launchIn(menuScope)
+    }
+
+    private companion object {
+        private val SKINS_RENDER_INTERVAL = 250.milliseconds
     }
 }

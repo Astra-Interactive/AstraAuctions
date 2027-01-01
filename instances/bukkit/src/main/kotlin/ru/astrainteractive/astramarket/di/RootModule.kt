@@ -10,7 +10,9 @@ import ru.astrainteractive.astralibs.command.api.brigadier.command.PaperMultipla
 import ru.astrainteractive.astralibs.command.api.registrar.PaperCommandRegistrarContext
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.astralibs.lifecycle.LifecyclePlugin
-import ru.astrainteractive.astralibs.skin.di.SkinModule
+import ru.astrainteractive.astralibs.skin.api.SkinSource
+import ru.astrainteractive.astralibs.skin.decorator.toCached
+import ru.astrainteractive.astralibs.skin.skinsrestorer.AutoSkinSource
 import ru.astrainteractive.astramarket.command.di.CommandModule
 import ru.astrainteractive.astramarket.core.di.BukkitCoreModule
 import ru.astrainteractive.astramarket.data.exposed.di.ExposedModule
@@ -56,31 +58,22 @@ internal class RootModule(
         marketRepository = exposedModule.marketRepository
     )
 
-    private val skinModule: SkinModule by lazy {
-        SkinModule(coreModule.dispatchers)
-    }
+    private val skinSource: SkinSource = AutoSkinSource(coreModule.dispatchers.IO.limitedParallelism(8)).toCached()
 
-    val bukkitRouterModule: BukkitRouterModule by lazy {
-        BukkitRouterModule(
-            coreModule = coreModule,
-            marketViewModule = marketViewModule,
-            playersMarketViewModule = playersMarketViewModule,
-            skinSource = skinModule.skinSource
-        )
-    }
+    val bukkitRouterModule: BukkitRouterModule = BukkitRouterModule(
+        coreModule = coreModule,
+        marketViewModule = marketViewModule,
+        playersMarketViewModule = playersMarketViewModule,
+        skinSource = skinSource
+    )
 
-    val commandModule: CommandModule by lazy {
-        CommandModule.Default(
-            coreModule = coreModule,
-            bukkitRouterModule = bukkitRouterModule,
-            marketViewModule = marketViewModule,
-            marketRepository = exposedModule.marketRepository,
-            commandRegistrarContext = PaperCommandRegistrarContext(
-                mainScope = coreModule.unconfinedScope,
-                plugin = plugin
-            ),
-        )
-    }
+    val commandModule: CommandModule = CommandModule.Default(
+        coreModule = coreModule,
+        bukkitRouterModule = bukkitRouterModule,
+        marketViewModule = marketViewModule,
+        marketRepository = exposedModule.marketRepository,
+        commandRegistrarContext = PaperCommandRegistrarContext(mainScope = coreModule.unconfinedScope, plugin = plugin),
+    )
 
     val workerModule: WorkerModule = WorkerModule.Default(
         marketRepository = exposedModule.marketRepository,
