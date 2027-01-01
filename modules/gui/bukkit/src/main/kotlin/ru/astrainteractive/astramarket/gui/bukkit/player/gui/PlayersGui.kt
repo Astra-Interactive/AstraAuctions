@@ -1,5 +1,6 @@
 package ru.astrainteractive.astramarket.gui.bukkit.player.gui
 
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.withContext
@@ -182,6 +183,11 @@ internal class PlayersGui(
     override fun onInventoryOpenEvent(e: InventoryOpenEvent) {
         playersMarketComponent.model
             .onEach(::updatePageContext)
+            .onEach { withContext(dispatchers.Main) { render() } }
+            .launchIn(menuScope)
+
+        paginator.paginatorContextStateFlow
+            .drop(1)
             .onEach { withContext(dispatchers.Main) { render() } }
             .launchIn(menuScope)
     }

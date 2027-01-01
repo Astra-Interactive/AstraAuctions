@@ -1,6 +1,7 @@
 package ru.astrainteractive.astramarket.gui.bukkit.market.gui
 
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.withContext
@@ -194,6 +195,11 @@ internal class SlotsGui(
         this@SlotsGui.inventoryOwner.playSound(config.sounds.open)
         auctionComponent.model
             .onEach { paginator.setMaxItems(auctionComponent.model.value.items.size) }
+            .onEach { withContext(dispatchers.Main) { render() } }
+            .launchIn(menuScope)
+
+        paginator.paginatorContextStateFlow
+            .drop(1)
             .onEach { withContext(dispatchers.Main) { render() } }
             .launchIn(menuScope)
     }
