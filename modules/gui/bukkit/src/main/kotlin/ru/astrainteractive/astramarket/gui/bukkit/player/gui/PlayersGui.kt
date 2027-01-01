@@ -1,6 +1,7 @@
 package ru.astrainteractive.astramarket.gui.bukkit.player.gui
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -8,9 +9,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
@@ -33,7 +34,6 @@ import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
 import ru.astrainteractive.astralibs.skin.api.SkinSource
 import ru.astrainteractive.astralibs.skin.model.PlayerSkin
 import ru.astrainteractive.astralibs.skin.model.SkinOwner
-import ru.astrainteractive.astralibs.skin.util.associateBySkin
 import ru.astrainteractive.astramarket.gui.api.player.component.PlayersMarketComponent
 import ru.astrainteractive.astramarket.gui.api.router.api.GuiRouter
 import ru.astrainteractive.astramarket.gui.bukkit.context.api.ButtonContext
@@ -49,9 +49,11 @@ import ru.astrainteractive.astramarket.gui.bukkit.slot.slotsType
 import ru.astrainteractive.astramarket.gui.bukkit.util.auctionInventoryLayout
 import ru.astrainteractive.astramarket.gui.bukkit.util.closeInventory
 import ru.astrainteractive.astramarket.gui.bukkit.util.playSound
+import ru.astrainteractive.astramarket.gui.bukkit.util.skinsFlow
 import ru.astrainteractive.astramarket.gui.bukkit.util.toSkinOwner
 import ru.astrainteractive.klibs.mikro.core.coroutines.CoroutineFeature
 import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
+import kotlin.time.Duration.Companion.milliseconds
 
 internal class PlayersGui(
     private val inventoryOwner: OnlineKPlayer,
@@ -157,7 +159,8 @@ internal class PlayersGui(
     private val skins: StateFlow<Map<SkinOwner, PlayerSkin>> by lazy {
         visibleSkinOwners
             .distinctUntilChanged()
-            .mapLatest { owners -> skinSource.associateBySkin(owners) }
+            .flatMapLatest { owners -> skinSource.skinsFlow(owners) }
+            .filter { loaded -> loaded.isNotEmpty() }
             .flowOn(dispatchers.IO)
             .stateIn(
                 scope = menuScope,
@@ -235,7 +238,10 @@ internal class PlayersGui(
 
         skins
             .filter { loaded -> loaded.isNotEmpty() }
-            .onEach { render() }
+            .onEach {
+                render()
+                delay(250.milliseconds)
+            }
             .launchIn(menuScope)
     }
 }
