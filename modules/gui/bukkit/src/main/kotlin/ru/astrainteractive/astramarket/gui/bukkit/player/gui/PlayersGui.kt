@@ -3,9 +3,10 @@ package ru.astrainteractive.astramarket.gui.bukkit.player.gui
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
@@ -13,7 +14,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.withContext
 import net.kyori.adventure.text.Component
 import org.bukkit.event.inventory.InventoryClickEvent
@@ -156,18 +157,22 @@ internal class PlayersGui(
         }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val skins: StateFlow<Map<SkinOwner, PlayerSkin>> by lazy {
+    private val skins: SharedFlow<Map<SkinOwner, PlayerSkin>> by lazy {
         visibleSkinOwners
             .distinctUntilChanged()
             .flatMapLatest { owners -> skinSource.skinsFlow(owners) }
             .filter { loaded -> loaded.isNotEmpty() }
             .flowOn(dispatchers.IO)
-            .stateIn(
+            .conflate()
+            .shareIn(
                 scope = menuScope,
                 started = SharingStarted.Eagerly,
-                initialValue = emptyMap()
+                replay = 1
             )
     }
+
+    private val loadedSkins: Map<SkinOwner, PlayerSkin>
+        get() = skins.replayCache.firstOrNull().orEmpty()
 
     private val slots: List<InventorySlot>
         get() {
@@ -186,7 +191,7 @@ internal class PlayersGui(
                     playerAndSlots = items,
                     index = slotIndex,
                     isExpired = playersMarketComponent.model.value.isExpired,
-                    skin = skins.value[items.toSkinOwner()],
+                    skin = loadedSkins[items.toSkinOwner()],
                     click = {
                         val route = GuiRouter.Route.Slots(
                             inventoryOwner = inventoryOwner,
@@ -237,7 +242,6 @@ internal class PlayersGui(
             .launchIn(menuScope)
 
         skins
-            .filter { loaded -> loaded.isNotEmpty() }
             .onEach {
                 render()
                 delay(250.milliseconds)
