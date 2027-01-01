@@ -10,7 +10,6 @@ import ru.astrainteractive.astralibs.command.api.brigadier.command.PaperMultipla
 import ru.astrainteractive.astralibs.command.api.registrar.PaperCommandRegistrarContext
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.astralibs.lifecycle.LifecyclePlugin
-import ru.astrainteractive.astralibs.skin.api.SkinSource
 import ru.astrainteractive.astralibs.skin.decorator.AutoSkinSource
 import ru.astrainteractive.astralibs.skin.decorator.toCached
 import ru.astrainteractive.astramarket.command.di.CommandModule
@@ -58,13 +57,11 @@ internal class RootModule(
         marketRepository = exposedModule.marketRepository
     )
 
-    private val skinSource: SkinSource = AutoSkinSource().toCached(coreModule.dispatchers.IO.limitedParallelism(4))
-
     val bukkitRouterModule: BukkitRouterModule = BukkitRouterModule(
         coreModule = coreModule,
         marketViewModule = marketViewModule,
         playersMarketViewModule = playersMarketViewModule,
-        skinSource = skinSource
+        skinSource = AutoSkinSource().toCached(coreModule.dispatchers.IO.limitedParallelism(4))
     )
 
     val commandModule: CommandModule = CommandModule.Default(

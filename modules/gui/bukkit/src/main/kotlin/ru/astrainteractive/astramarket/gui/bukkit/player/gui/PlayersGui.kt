@@ -144,17 +144,17 @@ internal class PlayersGui(
             click = { inventoryOwner.closeInventory() }
         )
 
-    private val visibleSkinOwners: Flow<List<SkinOwner>>
-        get() = combine(
-            playersMarketComponent.model,
-            paginator.paginatorContextStateFlow
-        ) { model, paginatorContext ->
+    private val visibleSkinOwners: Flow<List<SkinOwner>> = combine(
+        playersMarketComponent.model,
+        paginator.paginatorContextStateFlow,
+        transform = { model, paginatorContext ->
             model.playersAndSlots
                 .filter { playerAndSlots -> playerAndSlots.slots.any { slot -> slot.expired == model.isExpired } }
                 .drop(paginatorContext.indexOfSlot(0))
                 .take(paginatorContext.maxItemsPerPage)
                 .map { playerAndSlots -> playerAndSlots.toSkinOwner() }
         }
+    )
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val skins: SharedFlow<Map<SkinOwner, PlayerSkin>> by lazy {
@@ -170,9 +170,6 @@ internal class PlayersGui(
                 replay = 1
             )
     }
-
-    private val loadedSkins: Map<SkinOwner, PlayerSkin>
-        get() = skins.replayCache.firstOrNull().orEmpty()
 
     private val slots: List<InventorySlot>
         get() {
@@ -191,7 +188,7 @@ internal class PlayersGui(
                     playerAndSlots = items,
                     index = slotIndex,
                     isExpired = playersMarketComponent.model.value.isExpired,
-                    skin = loadedSkins[items.toSkinOwner()],
+                    skin = skins.replayCache.firstOrNull()?.get(items.toSkinOwner()),
                     click = {
                         val route = GuiRouter.Route.Slots(
                             inventoryOwner = inventoryOwner,
