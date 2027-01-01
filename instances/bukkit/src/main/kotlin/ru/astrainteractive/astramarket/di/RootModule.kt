@@ -11,8 +11,8 @@ import ru.astrainteractive.astralibs.command.api.registrar.PaperCommandRegistrar
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.astralibs.lifecycle.LifecyclePlugin
 import ru.astrainteractive.astralibs.skin.api.SkinSource
+import ru.astrainteractive.astralibs.skin.decorator.AutoSkinSource
 import ru.astrainteractive.astralibs.skin.decorator.toCached
-import ru.astrainteractive.astralibs.skin.skinsrestorer.AutoSkinSource
 import ru.astrainteractive.astramarket.command.di.CommandModule
 import ru.astrainteractive.astramarket.core.di.BukkitCoreModule
 import ru.astrainteractive.astramarket.data.exposed.di.ExposedModule
