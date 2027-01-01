@@ -58,7 +58,7 @@ internal class RootModule(
         marketRepository = exposedModule.marketRepository
     )
 
-    private val skinSource: SkinSource = AutoSkinSource(coreModule.dispatchers.IO.limitedParallelism(8)).toCached()
+    private val skinSource: SkinSource = AutoSkinSource().toCached(coreModule.dispatchers.IO.limitedParallelism(4))
 
     val bukkitRouterModule: BukkitRouterModule = BukkitRouterModule(
         coreModule = coreModule,
