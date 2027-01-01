@@ -33,6 +33,7 @@ import ru.astrainteractive.astralibs.menu.paginator.model.isLastPage
 import ru.astrainteractive.astralibs.menu.slot.InventorySlot
 import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
 import ru.astrainteractive.astralibs.skin.api.SkinSource
+import ru.astrainteractive.astralibs.skin.api.skinsFlow
 import ru.astrainteractive.astralibs.skin.model.PlayerSkin
 import ru.astrainteractive.astralibs.skin.model.SkinOwner
 import ru.astrainteractive.astramarket.gui.api.player.component.PlayersMarketComponent
@@ -50,7 +51,6 @@ import ru.astrainteractive.astramarket.gui.bukkit.slot.slotsType
 import ru.astrainteractive.astramarket.gui.bukkit.util.auctionInventoryLayout
 import ru.astrainteractive.astramarket.gui.bukkit.util.closeInventory
 import ru.astrainteractive.astramarket.gui.bukkit.util.playSound
-import ru.astrainteractive.astramarket.gui.bukkit.util.skinsFlow
 import ru.astrainteractive.astramarket.gui.bukkit.util.toSkinOwner
 import ru.astrainteractive.klibs.mikro.core.coroutines.CoroutineFeature
 import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
