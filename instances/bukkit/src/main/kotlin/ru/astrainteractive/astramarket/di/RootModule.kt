@@ -11,9 +11,8 @@ import ru.astrainteractive.astralibs.command.api.brigadier.command.PaperMultipla
 import ru.astrainteractive.astralibs.command.api.registrar.PaperCommandRegistrarContext
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.astralibs.lifecycle.LifecyclePlugin
-import ru.astrainteractive.astralibs.skin.api.SkinRepository
+import ru.astrainteractive.astralibs.skin.di.BukkitSkinModule
 import ru.astrainteractive.astralibs.skin.model.SkinOwner
-import ru.astrainteractive.astralibs.skin.repository.BukkitSkinRepositoryFactory
 import ru.astrainteractive.astramarket.command.di.CommandModule
 import ru.astrainteractive.astramarket.core.di.BukkitCoreModule
 import ru.astrainteractive.astramarket.data.dao.market.model.MarketSlot
@@ -61,15 +60,13 @@ internal class RootModule(
         marketRepository = exposedModule.marketRepository
     )
 
-    private val skinFactory = BukkitSkinRepositoryFactory(plugin = plugin, ioDispatcher = coreModule.dispatchers.IO)
-
-    val skinRepository: SkinRepository = skinFactory.create()
+    val skinModule: BukkitSkinModule = BukkitSkinModule(plugin = plugin, ioDispatcher = coreModule.dispatchers.IO)
 
     val bukkitRouterModule: BukkitRouterModule = BukkitRouterModule(
         coreModule = coreModule,
         marketViewModule = marketViewModule,
         playersMarketViewModule = playersMarketViewModule,
-        skinRepository = skinRepository
+        menuSkinBinderFactory = skinModule.menuSkinBinderFactory
     )
 
     val commandModule: CommandModule = CommandModule.Default(
@@ -89,7 +86,7 @@ internal class RootModule(
         get() = listOf(
             coreModule.lifecycle,
             exposedModule.lifecycle,
-            skinRepository.lifecycle,
+            skinModule.lifecycle,
             commandModule.lifecycle,
             workerModule.lifecycle
         )
@@ -107,7 +104,7 @@ internal class RootModule(
                     }
                     .filter { owner -> owner.name.isNotBlank() }
                 if (owners.isNotEmpty()) {
-                    skinRepository.warmUp(owners)
+                    skinModule.skinRepository.warmUp(owners)
                 }
             }
         },

@@ -1,7 +1,6 @@
 package ru.astrainteractive.astramarket.gui.bukkit.router.di
 
-import ru.astrainteractive.astralibs.skin.api.SkinRepository
-import ru.astrainteractive.astralibs.skin.menu.DefaultMenuSkinBinderFactory
+import ru.astrainteractive.astralibs.skin.api.MenuSkinBinder
 import ru.astrainteractive.astramarket.core.di.CoreModule
 import ru.astrainteractive.astramarket.gui.api.market.di.MarketViewModule
 import ru.astrainteractive.astramarket.gui.api.player.di.PlayersMarketViewModule
@@ -14,7 +13,7 @@ class BukkitRouterModule(
     coreModule: CoreModule,
     marketViewModule: MarketViewModule,
     playersMarketViewModule: PlayersMarketViewModule,
-    skinRepository: SkinRepository
+    menuSkinBinderFactory: MenuSkinBinder.Factory
 ) : RouterModule {
     private val itemModule = BukkitItemModule()
 
@@ -23,6 +22,6 @@ class BukkitRouterModule(
         marketViewModule = marketViewModule,
         buttonItemResolver = itemModule.buttonItemResolver,
         playersMarketViewModule = playersMarketViewModule,
-        menuSkinBinderFactory = DefaultMenuSkinBinderFactory(skinRepository = skinRepository)
+        menuSkinBinderFactory = menuSkinBinderFactory
     )
 }

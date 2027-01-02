@@ -52,7 +52,7 @@ internal class BukkitGuiRouter(
                         playersMarketComponent = playersMarketViewModule.buildPlayersMarketComponent(
                             isExpired = route.isExpired
                         ),
-                        skinBinder = menuSkinBinderFactory.create()
+                        skinBinder = menuSkinBinderFactory.invoke()
                     )
                 }
             }
