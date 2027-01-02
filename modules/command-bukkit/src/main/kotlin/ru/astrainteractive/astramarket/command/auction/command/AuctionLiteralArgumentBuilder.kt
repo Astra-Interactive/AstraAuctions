@@ -9,13 +9,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.future.future
 import ru.astrainteractive.astralibs.command.api.brigadier.command.MultiplatformCommand
 import ru.astrainteractive.astralibs.server.player.BukkitOnlineKPlayer
-import ru.astrainteractive.astramarket.command.api.CommandExceptionHandler
 import ru.astrainteractive.astramarket.data.dao.market.api.MarketRepository
 import ru.astrainteractive.klibs.mikro.core.util.tryCast
 
 internal class AuctionLiteralArgumentBuilder(
     private val executor: AuctionCommandExecutor,
-    private val commandExceptionHandler: CommandExceptionHandler,
     private val multiplatformCommand: MultiplatformCommand,
     private val marketRepository: MarketRepository,
     private val ioScope: CoroutineScope
@@ -45,7 +43,7 @@ internal class AuctionLiteralArgumentBuilder(
                             "amount",
                             IntegerArgumentType.integer(0, Int.MAX_VALUE)
                         ) { amountArg ->
-                            runs(commandExceptionHandler::onFailure) { ctx ->
+                            runs { ctx ->
                                 val player = ctx.requirePlayer()
                                     .tryCast<BukkitOnlineKPlayer>()
                                     ?: error("Could not get bukkit player ")
@@ -61,7 +59,7 @@ internal class AuctionLiteralArgumentBuilder(
                                 executor.execute(command)
                             }
                         }
-                        runs(commandExceptionHandler::onFailure) { ctx ->
+                        runs { ctx ->
                             val player = ctx.requirePlayer()
                                 .tryCast<BukkitOnlineKPlayer>()
                                 ?: error("Could not get bukkit player ")
@@ -79,7 +77,7 @@ internal class AuctionLiteralArgumentBuilder(
                     }
                 }
                 literal("players") {
-                    runs(commandExceptionHandler::onFailure) { ctx ->
+                    runs { ctx ->
                         val player = ctx.requirePlayer()
                         val command = AuctionCommand.OpenPlayers(player = player, isExpired = false)
                         executor.execute(command)
@@ -91,7 +89,7 @@ internal class AuctionLiteralArgumentBuilder(
                         StringArgumentType.word()
                     ) { nameArg ->
                         suggestSellerNames()
-                        runs(commandExceptionHandler::onFailure) { ctx ->
+                        runs { ctx ->
                             val command = AuctionCommand.OpenSellerSlots(
                                 player = ctx.requirePlayer(),
                                 sellerName = ctx.requireArgument(nameArg)
@@ -100,7 +98,7 @@ internal class AuctionLiteralArgumentBuilder(
                         }
                     }
                 }
-                runs(commandExceptionHandler::onFailure) { ctx ->
+                runs { ctx ->
                     val player = ctx.requirePlayer()
                     val command = AuctionCommand.OpenSlots(
                         player = player,

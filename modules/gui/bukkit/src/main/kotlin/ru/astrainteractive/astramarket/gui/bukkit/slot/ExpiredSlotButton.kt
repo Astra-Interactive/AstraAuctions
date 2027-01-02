@@ -1,6 +1,7 @@
 package ru.astrainteractive.astramarket.gui.bukkit.slot
 
 import org.bukkit.Bukkit
+import ru.astrainteractive.astralibs.localization.duration.toLocalizableComponent
 import ru.astrainteractive.astralibs.menu.clicker.Click
 import ru.astrainteractive.astralibs.menu.slot.InventorySlot
 import ru.astrainteractive.astralibs.menu.slot.addLore
@@ -12,7 +13,6 @@ import ru.astrainteractive.astramarket.data.dao.market.model.MarketSlot
 import ru.astrainteractive.astramarket.gui.api.market.util.computeSellerIncome
 import ru.astrainteractive.astramarket.gui.api.market.util.computeTax
 import ru.astrainteractive.astramarket.gui.bukkit.context.api.ButtonContext
-import ru.astrainteractive.astramarket.gui.bukkit.util.toTimeAgoComponent
 import java.util.UUID
 
 @Suppress("LongParameterList")
@@ -51,7 +51,7 @@ internal fun ButtonContext.expiredSlot(
             pluginTranslation.menu.lot.seller(ownerName).toComponent(locale)
         }
         .addLore {
-            val time = clock.now().minus(auctionItem.time).toTimeAgoComponent(pluginTranslation.menu.timeAgo)
+            val time = clock.now().minus(auctionItem.time).toLocalizableComponent(pluginTranslation.menu.timeAgo)
             pluginTranslation.menu.lot.listed(time).toComponent(locale)
         }
         .addLore {

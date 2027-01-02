@@ -4,8 +4,8 @@ package ru.astrainteractive.astramarket.core.settings.model
 
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.event.ClickEvent
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import ru.astrainteractive.astralibs.localization.component.LocalizableComponent
+import ru.astrainteractive.astralibs.localization.component.toPlainText
 import ru.astrainteractive.astralibs.localization.locale.MinecraftLocales
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -23,7 +23,7 @@ class PluginTranslationTest {
     }
 
     private fun plainText(message: LocalizableComponent): String {
-        return PlainTextComponentSerializer.plainText().serialize(message.toComponent(MinecraftLocales.RU_RU))
+        return message.toPlainText(MinecraftLocales.RU_RU)
     }
 
     @Test
