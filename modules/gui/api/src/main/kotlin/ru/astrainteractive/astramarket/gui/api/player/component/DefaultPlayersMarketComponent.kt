@@ -27,7 +27,7 @@ import ru.astrainteractive.klibs.mikro.core.util.sortedBy
 internal class DefaultPlayersMarketComponent(
     private val marketRepository: MarketRepository,
     private val dispatchers: KotlinDispatchers,
-    private val skinSource: SkinSource,
+    skinSource: SkinSource,
     isExpired: Boolean
 ) : PlayersMarketComponent,
     CoroutineFeature by CoroutineFeature.IO.withTimings() {
