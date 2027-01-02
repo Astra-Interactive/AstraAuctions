@@ -3,7 +3,6 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
     alias(libs.plugins.klibs.rules.gradle.linter)
     id("ru.astrainteractive.gradleplugin.java.version")
-    `java-test-fixtures`
 }
 
 dependencies {
@@ -15,8 +14,6 @@ dependencies {
     implementation(libs.kotlin.kaml.serialization)
     implementation(libs.minecraft.astralibs.command)
     implementation(libs.minecraft.astralibs.core)
-
-    testFixturesImplementation(libs.minecraft.astralibs.core)
 
     testImplementation(libs.minecraft.kyori.legacy)
     testImplementation(libs.minecraft.kyori.minimessage)

@@ -1,16 +1,20 @@
 package ru.astrainteractive.astramarket.command.di
 
+import ru.astrainteractive.astralibs.command.api.brigadier.command.MultiplatformCommand
+import ru.astrainteractive.astralibs.command.api.exception.CommandExceptionHandler
+import ru.astrainteractive.astralibs.command.api.exception.DefaultCommandExceptionHandler
 import ru.astrainteractive.astralibs.command.api.registrar.CommandRegistrarContext
 import ru.astrainteractive.astralibs.command.api.registrar.registerWhenReady
+import ru.astrainteractive.astralibs.command.api.reload.reloadCommand
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
-import ru.astrainteractive.astramarket.command.api.CommandExceptionHandler
 import ru.astrainteractive.astramarket.command.auction.command.AuctionCommandExecutor
 import ru.astrainteractive.astramarket.command.auction.command.AuctionLiteralArgumentBuilder
-import ru.astrainteractive.astramarket.command.reload.command.ReloadLiteralArgumentBuilder
 import ru.astrainteractive.astramarket.core.di.CoreModule
+import ru.astrainteractive.astramarket.core.settings.model.PluginPermission
 import ru.astrainteractive.astramarket.data.dao.market.api.MarketRepository
 import ru.astrainteractive.astramarket.gui.api.market.di.MarketViewModule
 import ru.astrainteractive.astramarket.gui.api.router.di.RouterModule
+import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 
 interface CommandModule {
     val lifecycle: Lifecycle
@@ -22,18 +26,14 @@ interface CommandModule {
         marketRepository: MarketRepository,
         private val commandRegistrarContext: CommandRegistrarContext,
     ) : CommandModule {
-        private val commandExceptionHandler = CommandExceptionHandler(
+        private val commandExceptionHandler: CommandExceptionHandler = DefaultCommandExceptionHandler(
             multiplatformCommand = coreModule.multiplatformCommand,
-            translationKrate = coreModule.pluginTranslationKrate
+            messagesProvider = { coreModule.pluginTranslationKrate.cachedValue.error },
+            logger = JUtiltLogger("AstraMarket-CommandExceptionHandler")
         )
-        private val reloadLiteralArgumentBuilder = ReloadLiteralArgumentBuilder(
-            lifecyclePlugin = coreModule.lifecyclePlugin,
-            translationKrate = coreModule.pluginTranslationKrate,
-            commandExceptionHandler = commandExceptionHandler,
-            multiplatformCommand = coreModule.multiplatformCommand
-        )
+        private val multiplatformCommand: MultiplatformCommand = coreModule.multiplatformCommand
+            .withFailureHandler(commandExceptionHandler::onFailure)
         private val auctionLiteralArgumentBuilder = AuctionLiteralArgumentBuilder(
-            commandExceptionHandler = commandExceptionHandler,
             executor = AuctionCommandExecutor(
                 router = bukkitRouterModule.router,
                 dispatchers = coreModule.dispatchers,
@@ -42,14 +42,21 @@ interface CommandModule {
                 ioScope = coreModule.ioScope,
                 clock = coreModule.clock
             ),
-            multiplatformCommand = coreModule.multiplatformCommand,
+            multiplatformCommand = multiplatformCommand,
             marketRepository = marketRepository,
             ioScope = coreModule.ioScope
         )
 
         private val nodes = buildList {
             addAll(auctionLiteralArgumentBuilder.build())
-            add(reloadLiteralArgumentBuilder.build())
+            add(
+                multiplatformCommand.reloadCommand(
+                    alias = "amarketreload",
+                    permission = PluginPermission.Reload,
+                    lifecycle = coreModule.lifecyclePlugin,
+                    messagesProvider = { coreModule.pluginTranslationKrate.cachedValue.reload }
+                )
+            )
         }
 
         override val lifecycle: Lifecycle by lazy {

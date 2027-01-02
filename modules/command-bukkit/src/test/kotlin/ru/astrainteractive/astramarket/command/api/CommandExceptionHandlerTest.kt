@@ -10,35 +10,38 @@ import ru.astrainteractive.astralibs.command.api.argumenttype.IntArgumentConvert
 import ru.astrainteractive.astralibs.command.api.brigadier.command.MultiplatformCommand
 import ru.astrainteractive.astralibs.command.api.exception.BadArgumentException
 import ru.astrainteractive.astralibs.command.api.exception.CommandException
+import ru.astrainteractive.astralibs.command.api.exception.DefaultCommandExceptionHandler
 import ru.astrainteractive.astralibs.command.api.exception.LocalizableComponentCommandException
 import ru.astrainteractive.astralibs.command.api.exception.NoPlayerException
 import ru.astrainteractive.astralibs.command.api.exception.NoPotionEffectTypeException
 import ru.astrainteractive.astralibs.localization.component.LocalizableComponent
 import ru.astrainteractive.astralibs.localization.text.LocalizedText
-import ru.astrainteractive.astramarket.command.fake.FakeMultiplatformCommands
-import ru.astrainteractive.astramarket.command.fake.RecordingConsoleKCommandSender
+import ru.astrainteractive.astralibs.testing.command.FakeMultiplatformCommands
+import ru.astrainteractive.astralibs.testing.command.RecordingConsoleKCommandSender
 import ru.astrainteractive.astramarket.core.settings.model.PluginPermission
 import ru.astrainteractive.astramarket.core.settings.model.PluginTranslation
 import ru.astrainteractive.klibs.kstorage.api.asCachedMutableKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
+import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class CommandExceptionHandlerTest {
     private val sender = RecordingConsoleKCommandSender()
-    private val multiplatformCommand = MultiplatformCommand(FakeMultiplatformCommands(sender))
+    private val baseCommand = MultiplatformCommand(FakeMultiplatformCommands(senderProvider = { sender }))
     private val translationKrate = DefaultMutableKrate(
         factory = ::PluginTranslation,
         loader = { null }
     ).asCachedMutableKrate()
-    private val handler = CommandExceptionHandler(
-        multiplatformCommand = multiplatformCommand,
-        translationKrate = translationKrate
+    private val handler = DefaultCommandExceptionHandler(
+        multiplatformCommand = baseCommand,
+        messagesProvider = { translationKrate.cachedValue.error }
     )
+    private val multiplatformCommand = baseCommand.withFailureHandler(handler::onFailure)
     private val error = PluginTranslation().error
 
     private fun assertSenderReadOnly(message: LocalizableComponent) {
-        assertEquals(listOf(message), sender.messages)
+        assertEquals(listOf(message.toComponent(Locale.ROOT)), sender.sentComponents)
     }
 
     private fun execute(command: LiteralArgumentBuilder<Any>, input: String): Int {
@@ -48,7 +51,7 @@ class CommandExceptionHandlerTest {
     }
 
     private fun executeFailing(t: Throwable) {
-        val command = with(multiplatformCommand) { command("fail") { runs(handler::onFailure) { _ -> throw t } } }
+        val command = with(multiplatformCommand) { command("fail") { runs { _ -> throw t } } }
         execute(command, "fail")
     }
 
@@ -56,7 +59,7 @@ class CommandExceptionHandlerTest {
     fun GIVEN_sender_without_permission_WHEN_command_requires_it_THEN_sender_reads_no_permission() {
         val command = with(multiplatformCommand) {
             command("reload") {
-                runs(handler::onFailure) { ctx -> ctx.requirePermission(PluginPermission.Reload) }
+                runs { ctx -> ctx.requirePermission(PluginPermission.Reload) }
             }
         }
 
@@ -67,11 +70,7 @@ class CommandExceptionHandlerTest {
 
     @Test
     fun GIVEN_console_WHEN_command_requires_player_THEN_console_reads_only_player_command() {
-        val command = with(multiplatformCommand) {
-            command("market") {
-                runs(handler::onFailure) { ctx -> ctx.requirePlayer() }
-            }
-        }
+        val command = with(multiplatformCommand) { command("market") { runs { ctx -> ctx.requirePlayer() } } }
 
         execute(command, "market")
 
@@ -93,7 +92,7 @@ class CommandExceptionHandlerTest {
                     "amount",
                     StringArgumentType.string()
                 ) { amountArg ->
-                    runs(handler::onFailure) { ctx -> ctx.requireArgument(amountArg, IntArgumentConverter) }
+                    runs { ctx -> ctx.requireArgument(amountArg, IntArgumentConverter) }
                 }
             }
         }
@@ -140,11 +139,7 @@ class CommandExceptionHandlerTest {
             type = StringArgumentType.string(),
             clazz = String::class.java
         )
-        val command = with(multiplatformCommand) {
-            command("sell") {
-                runs(handler::onFailure) { ctx -> ctx.requireArgument(priceArg) }
-            }
-        }
+        val command = with(multiplatformCommand) { command("sell") { runs { ctx -> ctx.requireArgument(priceArg) } } }
 
         execute(command, "sell")
 
@@ -163,16 +158,13 @@ class CommandExceptionHandlerTest {
 
     @Test
     fun GIVEN_sender_that_can_not_be_resolved_WHEN_command_fails_THEN_command_completes_without_throwing() {
-        val unresolvableCommand = MultiplatformCommand(FakeMultiplatformCommands(sender = null))
-        val unresolvableHandler = CommandExceptionHandler(
-            multiplatformCommand = unresolvableCommand,
-            translationKrate = translationKrate
+        val unresolvableBase = MultiplatformCommand(FakeMultiplatformCommands())
+        val unresolvableHandler = DefaultCommandExceptionHandler(
+            multiplatformCommand = unresolvableBase,
+            messagesProvider = { translationKrate.cachedValue.error }
         )
-        val command = with(unresolvableCommand) {
-            command("market") {
-                runs(unresolvableHandler::onFailure) { ctx -> ctx.requirePlayer() }
-            }
-        }
+        val unresolvableCommand = unresolvableBase.withFailureHandler(unresolvableHandler::onFailure)
+        val command = with(unresolvableCommand) { command("market") { runs { ctx -> ctx.requirePlayer() } } }
 
         val result = execute(command, "market")
 

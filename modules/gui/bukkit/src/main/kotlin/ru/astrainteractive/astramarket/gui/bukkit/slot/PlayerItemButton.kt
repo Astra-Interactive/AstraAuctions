@@ -4,6 +4,7 @@ import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.inventory.meta.SkullMeta
+import ru.astrainteractive.astralibs.localization.duration.toLocalizableComponent
 import ru.astrainteractive.astralibs.menu.clicker.Click
 import ru.astrainteractive.astralibs.menu.slot.InventorySlot
 import ru.astrainteractive.astralibs.menu.slot.addLore
@@ -16,7 +17,6 @@ import ru.astrainteractive.astralibs.skin.util.applySkin
 import ru.astrainteractive.astramarket.data.dao.market.model.MarketSlot
 import ru.astrainteractive.astramarket.data.dao.market.model.PlayerAndSlots
 import ru.astrainteractive.astramarket.gui.bukkit.context.api.ButtonContext
-import ru.astrainteractive.astramarket.gui.bukkit.util.toTimeAgoComponent
 
 internal fun ButtonContext.playerItem(
     index: Int,
@@ -48,7 +48,7 @@ internal fun ButtonContext.playerItem(
         }
         .addLore {
             val latestTime = playerAndSlots.slots.maxOf(MarketSlot::time)
-            val time = clock.now().minus(latestTime).toTimeAgoComponent(pluginTranslation.menu.timeAgo)
+            val time = clock.now().minus(latestTime).toLocalizableComponent(pluginTranslation.menu.timeAgo)
             pluginTranslation.menu.player.latestLot(time).toComponent(locale)
         }
         .setOnClickListener(click)

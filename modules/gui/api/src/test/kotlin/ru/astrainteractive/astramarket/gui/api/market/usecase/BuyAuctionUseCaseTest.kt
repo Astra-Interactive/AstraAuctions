@@ -7,11 +7,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.runTest
 import ru.astrainteractive.astralibs.economy.EconomyFacade
-import ru.astrainteractive.astramarket.core.economy.fake.FakeCurrencyEconomyProviderResolver
+import ru.astrainteractive.astralibs.testing.economy.FakeEconomyFacade
 import ru.astrainteractive.astramarket.core.settings.model.PluginConfig
 import ru.astrainteractive.astramarket.data.dao.market.api.MarketRepository
 import ru.astrainteractive.astramarket.data.dao.market.fake.FakeMarketRepository
-import ru.astrainteractive.astramarket.gui.api.market.fake.FakeEconomyFacade
+import ru.astrainteractive.astramarket.gui.api.market.fake.FailingDepositEconomyFacade
+import ru.astrainteractive.astramarket.gui.api.market.fake.FakeEconomyFacadeResolver
 import ru.astrainteractive.astramarket.gui.api.market.fake.SuspendedDeleteMarketRepository
 import ru.astrainteractive.astramarket.gui.api.market.fake.YieldingEconomyFacade
 import java.util.UUID
@@ -30,7 +31,7 @@ class BuyAuctionUseCaseTest {
         price = 100f
     )
     private val context = MarketTestContext(config = PluginConfig(), slots = listOf(auction))
-    private val economy = FakeEconomyFacade(balances = mapOf(context.buyer to 150.0, context.seller to 0.0))
+    private val economy = FakeEconomyFacade(initialBalances = mapOf(context.buyer to 150.0, context.seller to 0.0))
 
     private fun useCase(
         economyFacade: EconomyFacade? = economy,
@@ -42,7 +43,7 @@ class BuyAuctionUseCaseTest {
             playerInteractionBridge = context.playerInteractionBridge,
             pluginTranslationKrate = context.translationKrate,
             configKrate = context.configKrate,
-            economyProviderFactory = FakeCurrencyEconomyProviderResolver(economyFacade)
+            economyFacadeResolver = FakeEconomyFacadeResolver(economyFacade)
         )
     }
 
@@ -92,7 +93,7 @@ class BuyAuctionUseCaseTest {
     fun GIVEN_two_buyers_for_one_lot_WHEN_both_buy_concurrently_THEN_only_one_purchase_succeeds(): TestResult {
         return runTest {
             val raceEconomy = FakeEconomyFacade(
-                balances = mapOf(
+                initialBalances = mapOf(
                     context.buyer to 150.0,
                     secondBuyerId to 150.0,
                     context.seller to 0.0
@@ -146,7 +147,7 @@ class BuyAuctionUseCaseTest {
     @Test
     fun GIVEN_buyer_without_money_WHEN_auction_is_bought_THEN_player_reads_not_enough_money(): TestResult {
         return runTest {
-            val poorEconomy = FakeEconomyFacade(balances = mapOf(context.buyer to 10.0))
+            val poorEconomy = FakeEconomyFacade(initialBalances = mapOf(context.buyer to 10.0))
 
             val isBought = useCase(poorEconomy).invoke(auction, context.buyer)
 
@@ -160,9 +161,9 @@ class BuyAuctionUseCaseTest {
     @Test
     fun GIVEN_payment_to_seller_fails_WHEN_auction_is_bought_THEN_buyer_gets_money_back(): TestResult {
         return runTest {
-            economy.failingDeposits += context.seller
+            val failingEconomy = FailingDepositEconomyFacade(delegate = economy, failingRecipient = context.seller)
 
-            val isBought = useCase().invoke(auction, context.buyer)
+            val isBought = useCase(failingEconomy).invoke(auction, context.buyer)
 
             assertFalse(isBought)
             assertEquals(150.0, economy.balanceOf(context.buyer))

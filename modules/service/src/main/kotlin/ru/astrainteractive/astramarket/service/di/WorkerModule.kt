@@ -27,11 +27,7 @@ interface WorkerModule {
             )
         )
 
-        @Suppress("TrivialLambdaReference")
-        override val lifecycle: Lifecycle = Lifecycle.Lambda(
-            onEnable = { expireService.onEnable() },
-            onDisable = { expireService.onDisable() }
-        )
+        override val lifecycle: Lifecycle = expireService
 
         companion object {
             private val EXPIRE_CHECK_INTERVAL = 1.minutes

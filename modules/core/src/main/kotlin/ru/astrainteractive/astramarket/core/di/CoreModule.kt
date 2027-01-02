@@ -2,8 +2,8 @@ package ru.astrainteractive.astramarket.core.di
 
 import kotlinx.coroutines.CoroutineScope
 import ru.astrainteractive.astralibs.command.api.brigadier.command.MultiplatformCommand
+import ru.astrainteractive.astralibs.economy.EconomyFacadeResolver
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
-import ru.astrainteractive.astramarket.core.economy.api.CurrencyEconomyProviderResolver
 import ru.astrainteractive.astramarket.core.settings.model.PluginConfig
 import ru.astrainteractive.astramarket.core.settings.model.PluginTranslation
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
@@ -19,7 +19,7 @@ interface CoreModule {
     val mainScope: CoroutineScope
     val unconfinedScope: CoroutineScope
     val dispatchers: KotlinDispatchers
-    val economyProviderFactory: CurrencyEconomyProviderResolver
+    val economyFacadeResolver: EconomyFacadeResolver
     val multiplatformCommand: MultiplatformCommand
     val clock: Clock
 }

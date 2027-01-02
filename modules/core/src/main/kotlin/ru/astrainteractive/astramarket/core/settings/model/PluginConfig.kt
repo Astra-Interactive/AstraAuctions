@@ -3,7 +3,7 @@ package ru.astrainteractive.astramarket.core.settings.model
 import com.charleskorn.kaml.YamlComment
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import ru.astrainteractive.astramarket.core.economy.model.CurrencyId
+import ru.astrainteractive.astralibs.economy.CurrencyId
 import kotlin.time.Duration.Companion.days
 
 @Serializable

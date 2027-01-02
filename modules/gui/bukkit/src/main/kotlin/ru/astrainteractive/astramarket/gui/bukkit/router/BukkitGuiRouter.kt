@@ -2,8 +2,7 @@
 
 package ru.astrainteractive.astramarket.gui.bukkit.router
 
-import kotlinx.coroutines.launch
-import ru.astrainteractive.astralibs.server.player.BukkitOnlineKPlayer
+import ru.astrainteractive.astralibs.menu.core.openMenu
 import ru.astrainteractive.astramarket.core.di.CoreModule
 import ru.astrainteractive.astramarket.gui.api.market.di.MarketViewModule
 import ru.astrainteractive.astramarket.gui.api.player.di.PlayersMarketViewModule
@@ -12,19 +11,25 @@ import ru.astrainteractive.astramarket.gui.bukkit.context.api.ButtonContext
 import ru.astrainteractive.astramarket.gui.bukkit.item.api.ButtonItemResolver
 import ru.astrainteractive.astramarket.gui.bukkit.market.gui.SlotsGui
 import ru.astrainteractive.astramarket.gui.bukkit.player.gui.PlayersGui
-import ru.astrainteractive.klibs.mikro.core.util.tryCast
+import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
+import ru.astrainteractive.klibs.mikro.core.logging.Logger
 
 internal class BukkitGuiRouter(
     private val coreModule: CoreModule,
     private val marketViewModule: MarketViewModule,
     private val buttonItemResolver: ButtonItemResolver,
     private val playersMarketViewModule: PlayersMarketViewModule
-) : GuiRouter {
+) : GuiRouter,
+    Logger by JUtiltLogger("AstraMarket-BukkitGuiRouter") {
 
     override fun navigate(route: GuiRouter.Route) {
-        coreModule.ioScope.launch(coreModule.dispatchers.Main) {
+        route.inventoryOwner.openMenu(
+            scope = coreModule.ioScope,
+            mainDispatcher = coreModule.dispatchers.Main,
+            logger = this
+        ) {
             val buttonContext = ButtonContext.Default(coreModule = coreModule, locale = route.inventoryOwner.locale)
-            val menu = when (route) {
+            when (route) {
                 is GuiRouter.Route.Slots -> {
                     SlotsGui(
                         inventoryOwner = route.inventoryOwner,
@@ -53,9 +58,6 @@ internal class BukkitGuiRouter(
                     )
                 }
             }
-            route.inventoryOwner.tryCast<BukkitOnlineKPlayer>()
-                ?.instance
-                ?.openInventory(menu.inventory)
         }
     }
 }

@@ -7,6 +7,7 @@ import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 import ru.astrainteractive.astralibs.server.permission.asKPermissible
+import ru.astrainteractive.astralibs.server.util.giveOrDrop
 import ru.astrainteractive.astramarket.core.item.ItemStackSerializer
 import ru.astrainteractive.astramarket.core.settings.model.PluginPermission
 import ru.astrainteractive.astramarket.data.dao.market.model.MarketSlot
@@ -36,13 +37,13 @@ internal class BukkitAuctionsBridge(
             ?.takeUnless { onlinePlayer -> onlinePlayer.isDead }
             ?: return Result.failure(ItemDeliveryError.ReceiverOffline(uuid))
         return runCatching {
-            player.inventory
-                .addItem(itemStack)
-                .values
-                .forEach { leftover -> player.world.dropItemNaturally(player.location, leftover) }
+            player.giveOrDrop(item = itemStack, amount = itemStack.amount)
         }
             .propagateCancellationException()
-            .fold(onSuccess = ::success, onFailure = { t -> Result.failure(ItemDeliveryError.Interrupted(uuid, t)) })
+            .fold(
+                onSuccess = { success(Unit) },
+                onFailure = { t -> Result.failure(ItemDeliveryError.Interrupted(uuid, t)) }
+            )
     }
 
     override suspend fun isInventoryFull(uuid: UUID): Boolean {
