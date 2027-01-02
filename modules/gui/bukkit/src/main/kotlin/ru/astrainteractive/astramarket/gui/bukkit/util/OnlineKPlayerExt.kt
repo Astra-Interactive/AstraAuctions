@@ -2,6 +2,7 @@ package ru.astrainteractive.astramarket.gui.bukkit.util
 
 import ru.astrainteractive.astralibs.server.player.BukkitOnlineKPlayer
 import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
+import ru.astrainteractive.astralibs.server.util.playSound
 import ru.astrainteractive.klibs.mikro.core.util.tryCast
 
 internal fun OnlineKPlayer.playSound(sound: String) {

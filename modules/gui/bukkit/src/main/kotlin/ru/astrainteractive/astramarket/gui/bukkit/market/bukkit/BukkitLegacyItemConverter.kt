@@ -12,7 +12,7 @@ internal class BukkitLegacyItemConverter(private val objectEncoder: ObjectEncode
             val itemStack = runCatching { ItemStack.deserializeBytes(bytes) }
                 .getOrNull()
                 ?: objectEncoder.fromByteArray<ItemStack>(EncodedObject.ByteArray(bytes))
-            val encodedItem = ItemStackSerializer.encodeToString(itemStack)
+            val encodedItem = ItemStackSerializer.encodeToString(itemStack).getOrElse { t -> return Result.failure(t) }
             val restoredItemStack = ItemStackSerializer.decodeFromString(encodedItem).getOrNull()
             check(restoredItemStack == itemStack) { "Item changed after conversion: $itemStack" }
             encodedItem

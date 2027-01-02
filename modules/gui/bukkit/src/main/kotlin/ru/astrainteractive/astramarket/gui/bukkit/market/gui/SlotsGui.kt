@@ -1,17 +1,14 @@
 package ru.astrainteractive.astramarket.gui.bukkit.market.gui
 
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.withContext
 import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
 import org.bukkit.event.inventory.ClickType
-import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryCloseEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
 import ru.astrainteractive.astralibs.coroutines.withTimings
+import ru.astrainteractive.astralibs.menu.core.bindPaginator
+import ru.astrainteractive.astralibs.menu.core.bindState
 import ru.astrainteractive.astralibs.menu.core.setInventorySlot
 import ru.astrainteractive.astralibs.menu.inventory.api.InventoryMenu
 import ru.astrainteractive.astralibs.menu.inventory.model.InventorySize
@@ -70,6 +67,8 @@ internal class SlotsGui(
     override val menuScope = CoroutineFeature.Default(dispatchers.Main).withTimings()
 
     override val inventorySize: InventorySize = InventorySize.XL
+
+    override val cancelClicksByDefault: Boolean = true
 
     private val inventoryMap by lazy { auctionInventoryLayout(config.auction.useCompactDesign) }
 
@@ -193,15 +192,12 @@ internal class SlotsGui(
 
     override fun onInventoryOpenEvent(e: InventoryOpenEvent) {
         this@SlotsGui.inventoryOwner.playSound(config.sounds.open)
-        auctionComponent.model
-            .onEach { paginator.setMaxItems(auctionComponent.model.value.items.size) }
-            .onEach { withContext(dispatchers.Main) { render() } }
-            .launchIn(menuScope)
-
-        paginator.paginatorContextStateFlow
-            .drop(1)
-            .onEach { withContext(dispatchers.Main) { render() } }
-            .launchIn(menuScope)
+        bindState(
+            stateFlow = auctionComponent.model,
+            mainDispatcher = dispatchers.Main,
+            onEachState = { state -> paginator.setMaxItems(state.items.size) }
+        )
+        bindPaginator(paginator, dispatchers.Main)
     }
 
     private fun onAuctionItemClicked(i: Int, clickType: ClickType) {
@@ -216,10 +212,5 @@ internal class SlotsGui(
             else -> return
         }
         auctionComponent.onAuctionItemClicked(i, sharedClickType)
-    }
-
-    override fun onInventoryClickEvent(e: InventoryClickEvent) {
-        super.onInventoryClickEvent(e)
-        e.isCancelled = true
     }
 }

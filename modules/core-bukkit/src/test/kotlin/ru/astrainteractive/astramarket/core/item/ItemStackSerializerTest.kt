@@ -1,6 +1,7 @@
 package ru.astrainteractive.astramarket.core.item
 
 import org.bukkit.Material
+import org.bukkit.configuration.file.YamlConfiguration
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.inventory.ItemStack
 import org.mockbukkit.mockbukkit.MockBukkit
@@ -31,7 +32,8 @@ internal class ItemStackSerializerTest {
             }
         }
 
-        val decoded = ItemStackSerializer.decodeFromString(ItemStackSerializer.encodeToString(itemStack))
+        val encoded = ItemStackSerializer.encodeToString(itemStack).getOrThrow()
+        val decoded = ItemStackSerializer.decodeFromString(encoded)
 
         assertEquals(itemStack, decoded.getOrThrow())
     }
@@ -40,9 +42,20 @@ internal class ItemStackSerializerTest {
     fun GIVEN_full_stack_WHEN_encoded_and_decoded_THEN_amount_is_kept() {
         val itemStack = ItemStack(Material.COBBLESTONE, 64)
 
-        val decoded = ItemStackSerializer.decodeFromString(ItemStackSerializer.encodeToString(itemStack))
+        val encoded = ItemStackSerializer.encodeToString(itemStack).getOrThrow()
+        val decoded = ItemStackSerializer.decodeFromString(encoded)
 
         assertEquals(64, decoded.getOrThrow().amount)
+    }
+
+    @Test
+    fun GIVEN_legacy_item_stack_key_WHEN_decoded_THEN_stack_is_the_same() {
+        val itemStack = ItemStack(Material.DIAMOND_SWORD, 1).apply { addEnchantment(Enchantment.SHARPNESS, 5) }
+        val legacyYaml = YamlConfiguration().apply { set("item_stack", itemStack) }.saveToString()
+
+        val decoded = ItemStackSerializer.decodeFromString(legacyYaml)
+
+        assertEquals(itemStack, decoded.getOrThrow())
     }
 
     @Test

@@ -10,7 +10,6 @@ import ru.astrainteractive.astramarket.gui.api.market.usecase.CreateAuctionUseCa
 import ru.astrainteractive.astramarket.gui.api.market.usecase.FindSellerUseCase
 import ru.astrainteractive.astramarket.gui.api.router.api.GuiRouter
 import ru.astrainteractive.klibs.mikro.core.coroutines.launch
-import ru.astrainteractive.klibs.mikro.core.coroutines.propagateCancellationException
 import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
@@ -62,8 +61,7 @@ internal class AuctionCommandExecutor(
                 val itemInstance = input.itemInstance
                 val calculatedAmount = max(min(itemInstance.amount, input.amount), 1)
                 val clonedItem = itemInstance.clone().apply { amount = calculatedAmount }
-                val encodedItem = runCatching { ItemStackSerializer.encodeToString(clonedItem) }
-                    .propagateCancellationException()
+                val encodedItem = ItemStackSerializer.encodeToString(clonedItem)
                     .onFailure { error { "#execute could not serialize item" } }
                     .getOrNull()
                     ?: return@launch

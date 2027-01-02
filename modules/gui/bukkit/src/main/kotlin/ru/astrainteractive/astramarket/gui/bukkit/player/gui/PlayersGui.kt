@@ -1,13 +1,10 @@
 package ru.astrainteractive.astramarket.gui.bukkit.player.gui
 
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.withContext
 import net.kyori.adventure.text.Component
-import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
 import ru.astrainteractive.astralibs.coroutines.withTimings
+import ru.astrainteractive.astralibs.menu.core.bindPaginator
+import ru.astrainteractive.astralibs.menu.core.bindState
 import ru.astrainteractive.astralibs.menu.core.setInventorySlot
 import ru.astrainteractive.astralibs.menu.inventory.api.InventoryMenu
 import ru.astrainteractive.astralibs.menu.inventory.model.InventorySize
@@ -15,6 +12,7 @@ import ru.astrainteractive.astralibs.menu.paginator.api.DefaultPaginator
 import ru.astrainteractive.astralibs.menu.paginator.api.context
 import ru.astrainteractive.astralibs.menu.paginator.api.openNextPage
 import ru.astrainteractive.astralibs.menu.paginator.api.openPrevPage
+import ru.astrainteractive.astralibs.menu.paginator.api.setMaxItems
 import ru.astrainteractive.astralibs.menu.paginator.model.indexOfSlot
 import ru.astrainteractive.astralibs.menu.paginator.model.isFirstPage
 import ru.astrainteractive.astralibs.menu.paginator.model.isLastPage
@@ -50,6 +48,8 @@ internal class PlayersGui(
     private val translation get() = buttonContext.pluginTranslation
 
     override val inventorySize: InventorySize = InventorySize.XL
+
+    override val cancelClicksByDefault: Boolean = true
 
     override val childComponents = listOf(playersMarketComponent)
     override val menuScope = CoroutineFeature.Default(dispatchers.Main).withTimings()
@@ -155,18 +155,10 @@ internal class PlayersGui(
     }
 
     private fun updatePageContext(model: PlayersMarketComponent.Model) {
-        paginator.update { paginatorContext ->
-            paginatorContext.copy(
-                maxItems = model.playersAndSlots.count { item ->
-                    item.playerAndSlots.slots.any { slot -> slot.expired == model.isExpired }
-                }
-            )
+        val filteredCount = model.playersAndSlots.count { item ->
+            item.playerAndSlots.slots.any { slot -> slot.expired == model.isExpired }
         }
-    }
-
-    override fun onInventoryClickEvent(e: InventoryClickEvent) {
-        super.onInventoryClickEvent(e)
-        e.isCancelled = true
+        paginator.setMaxItems(filteredCount)
     }
 
     override fun render() {
@@ -181,14 +173,11 @@ internal class PlayersGui(
     }
 
     override fun onInventoryOpenEvent(e: InventoryOpenEvent) {
-        playersMarketComponent.model
-            .onEach(::updatePageContext)
-            .onEach { withContext(dispatchers.Main) { render() } }
-            .launchIn(menuScope)
-
-        paginator.paginatorContextStateFlow
-            .drop(1)
-            .onEach { withContext(dispatchers.Main) { render() } }
-            .launchIn(menuScope)
+        bindState(
+            stateFlow = playersMarketComponent.model,
+            mainDispatcher = dispatchers.Main,
+            onEachState = ::updatePageContext
+        )
+        bindPaginator(paginator, dispatchers.Main)
     }
 }
