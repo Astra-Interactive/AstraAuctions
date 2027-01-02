@@ -28,13 +28,11 @@ internal class DefaultPlayersMarketComponent(
         )
     )
 
-    private fun sortPlayersAndSlots() {
-        val items = model.value.playersAndSlots
-        val sortedItems = when (val sort = model.value.sort) {
+    private fun sort(items: List<PlayerAndSlots>, sort: PlayerSort): List<PlayerAndSlots> {
+        return when (sort) {
             is PlayerSort.Auctions -> items.sortedBy(sort.isAsc) { playerAndSlots -> playerAndSlots.slots.size }
             is PlayerSort.Name -> items.sortedBy(sort.isAsc, PlayerAndSlots::minecraftUsername)
         }
-        model.update { state -> state.copy(playersAndSlots = sortedItems) }
     }
 
     private fun loadPlayersAndSlots() {
@@ -42,8 +40,7 @@ internal class DefaultPlayersMarketComponent(
             val playersAndSlots = marketRepository.loadSlots(isExpired = model.value.isExpired)
                 .map(List<MarketSlot>::toPlayersAndSlots)
                 .getOrDefault(emptyList())
-            model.update { state -> state.copy(playersAndSlots = playersAndSlots) }
-            sortPlayersAndSlots()
+            model.update { state -> state.copy(playersAndSlots = sort(playersAndSlots, state.sort)) }
         }
     }
 
@@ -61,12 +58,10 @@ internal class DefaultPlayersMarketComponent(
             PlayerSort.Auctions(false),
             PlayerSort.Auctions(true),
         )
-        val newSortType = sorts.nextAfter(model.value.sort, backwards = isRightClick)
-
         model.update { state ->
-            state.copy(sort = newSortType)
+            val newSortType = sorts.nextAfter(state.sort, backwards = isRightClick)
+            state.copy(sort = newSortType, playersAndSlots = sort(state.playersAndSlots, newSortType))
         }
-        sortPlayersAndSlots()
     }
 
     init {
