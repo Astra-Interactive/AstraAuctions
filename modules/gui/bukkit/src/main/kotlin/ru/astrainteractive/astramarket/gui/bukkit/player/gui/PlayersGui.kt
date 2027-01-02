@@ -1,20 +1,8 @@
 package ru.astrainteractive.astramarket.gui.bukkit.player.gui
 
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.conflate
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.withContext
 import net.kyori.adventure.text.Component
 import org.bukkit.event.inventory.InventoryClickEvent
@@ -32,11 +20,6 @@ import ru.astrainteractive.astralibs.menu.paginator.model.isFirstPage
 import ru.astrainteractive.astralibs.menu.paginator.model.isLastPage
 import ru.astrainteractive.astralibs.menu.slot.InventorySlot
 import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
-import ru.astrainteractive.astralibs.skin.api.SkinSource
-import ru.astrainteractive.astralibs.skin.api.skinsFlow
-import ru.astrainteractive.astralibs.skin.model.PlayerSkin
-import ru.astrainteractive.astralibs.skin.model.SkinOwner
-import ru.astrainteractive.astramarket.data.dao.market.model.PlayerAndSlots
 import ru.astrainteractive.astramarket.gui.api.player.component.PlayersMarketComponent
 import ru.astrainteractive.astramarket.gui.api.router.api.GuiRouter
 import ru.astrainteractive.astramarket.gui.bukkit.context.api.ButtonContext
@@ -52,10 +35,8 @@ import ru.astrainteractive.astramarket.gui.bukkit.slot.slotsType
 import ru.astrainteractive.astramarket.gui.bukkit.util.auctionInventoryLayout
 import ru.astrainteractive.astramarket.gui.bukkit.util.closeInventory
 import ru.astrainteractive.astramarket.gui.bukkit.util.playSound
-import ru.astrainteractive.astramarket.gui.bukkit.util.toSkinOwner
 import ru.astrainteractive.klibs.mikro.core.coroutines.CoroutineFeature
 import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
-import kotlin.time.Duration.Companion.milliseconds
 
 internal class PlayersGui(
     private val inventoryOwner: OnlineKPlayer,
@@ -63,8 +44,7 @@ internal class PlayersGui(
     private val buttonItemResolver: ButtonItemResolver,
     private val dispatchers: KotlinDispatchers,
     private val playersMarketComponent: PlayersMarketComponent,
-    private val router: GuiRouter,
-    private val skinSource: SkinSource
+    private val router: GuiRouter
 ) : InventoryMenu() {
     private val config get() = buttonContext.config
     private val translation get() = buttonContext.pluginTranslation
@@ -145,68 +125,40 @@ internal class PlayersGui(
             click = { inventoryOwner.closeInventory() }
         )
 
-    private val visibleSkinOwners: Flow<List<SkinOwner>> = combine(
-        playersMarketComponent.model,
-        paginator.paginatorContextStateFlow,
-        transform = { model, paginatorContext ->
-            model.playersAndSlots
-                .filter { playerAndSlots -> playerAndSlots.slots.any { slot -> slot.expired == model.isExpired } }
-                .drop(paginatorContext.indexOfSlot(0))
-                .take(paginatorContext.maxItemsPerPage)
-                .map(PlayerAndSlots::toSkinOwner)
+    private fun renderPlayerSlots() {
+        val model = playersMarketComponent.model.value
+        val filteredPlayers = model.playersAndSlots.filter { item ->
+            item.playerAndSlots.slots.any { slot -> slot.expired == model.isExpired }
         }
-    )
-
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private val skins: SharedFlow<Map<SkinOwner, PlayerSkin>> by lazy {
-        visibleSkinOwners
-            .distinctUntilChanged()
-            .flatMapLatest { owners -> skinSource.skinsFlow(owners) }
-            .filter(Map<SkinOwner, PlayerSkin>::isNotEmpty)
-            .flowOn(dispatchers.IO)
-            .conflate()
-            .shareIn(
-                scope = menuScope,
-                started = SharingStarted.Eagerly,
-                replay = 1
+        var itemIndex = 0
+        val playerSlots = inventoryMap.mapSlotsNotNull(AuctionSlotKey.AUCTION_ITEM) { slotIndex ->
+            val index = paginator.context.indexOfSlot(itemIndex)
+            itemIndex++
+            val itemWithSkin = filteredPlayers.getOrNull(index) ?: return@mapSlotsNotNull null
+            val items = itemWithSkin.playerAndSlots
+            buttonContext.playerItem(
+                playerAndSlots = items,
+                index = slotIndex,
+                isExpired = model.isExpired,
+                skin = itemWithSkin.skin,
+                click = {
+                    val route = GuiRouter.Route.Slots(
+                        inventoryOwner = inventoryOwner,
+                        isExpired = playersMarketComponent.model.value.isExpired,
+                        targetPlayerUUID = items.minecraftUUID
+                    )
+                    router.navigate(route)
+                },
             )
-    }
-
-    private val slots: List<InventorySlot>
-        get() {
-            var itemIndex = 0
-            val isExpired = playersMarketComponent.model.value.isExpired
-            return inventoryMap.mapSlotsNotNull(AuctionSlotKey.AUCTION_ITEM) { slotIndex ->
-                val index = paginator.context.indexOfSlot(itemIndex)
-                itemIndex++
-                val items = playersMarketComponent.model
-                    .value
-                    .playersAndSlots
-                    .filter { playerAndSlots -> playerAndSlots.slots.any { slot -> slot.expired == isExpired } }
-                    .getOrNull(index)
-                    ?: return@mapSlotsNotNull null
-                buttonContext.playerItem(
-                    playerAndSlots = items,
-                    index = slotIndex,
-                    isExpired = playersMarketComponent.model.value.isExpired,
-                    skin = skins.replayCache.firstOrNull()?.get(items.toSkinOwner()),
-                    click = {
-                        val route = GuiRouter.Route.Slots(
-                            inventoryOwner = inventoryOwner,
-                            isExpired = playersMarketComponent.model.value.isExpired,
-                            targetPlayerUUID = items.minecraftUUID
-                        )
-                        router.navigate(route)
-                    },
-                )
-            }
         }
+        setInventorySlot(playerSlots)
+    }
 
     private fun updatePageContext(model: PlayersMarketComponent.Model) {
         paginator.update { paginatorContext ->
             paginatorContext.copy(
-                maxItems = model.playersAndSlots.count { playerAndSlots ->
-                    playerAndSlots.slots.any { slot -> slot.expired == model.isExpired }
+                maxItems = model.playersAndSlots.count { item ->
+                    item.playerAndSlots.slots.any { slot -> slot.expired == model.isExpired }
                 }
             )
         }
@@ -225,7 +177,7 @@ internal class PlayersGui(
         setInventorySlot(filterExpiredButton)
         setInventorySlot(backButton)
         setInventorySlot(displayTypeButton)
-        setInventorySlot(slots)
+        renderPlayerSlots()
     }
 
     override fun onInventoryOpenEvent(e: InventoryOpenEvent) {
@@ -237,13 +189,6 @@ internal class PlayersGui(
         paginator.paginatorContextStateFlow
             .drop(1)
             .onEach { withContext(dispatchers.Main) { render() } }
-            .launchIn(menuScope)
-
-        skins
-            .onEach {
-                render()
-                delay(250.milliseconds)
-            }
             .launchIn(menuScope)
     }
 }

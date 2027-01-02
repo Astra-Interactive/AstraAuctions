@@ -2,6 +2,7 @@
 
 package ru.astrainteractive.astramarket.di
 
+import kotlinx.coroutines.launch
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.bukkit.event.HandlerList
@@ -10,10 +11,14 @@ import ru.astrainteractive.astralibs.command.api.brigadier.command.PaperMultipla
 import ru.astrainteractive.astralibs.command.api.registrar.PaperCommandRegistrarContext
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.astralibs.lifecycle.LifecyclePlugin
-import ru.astrainteractive.astralibs.skin.decorator.AutoSkinSource
-import ru.astrainteractive.astralibs.skin.decorator.toCached
+import ru.astrainteractive.astralibs.skin.api.CachedSkinSource
+import ru.astrainteractive.astralibs.skin.model.SkinOwner
+import ru.astrainteractive.astralibs.skin.util.createSkinSource
+import ru.astrainteractive.astralibs.skin.util.toCached
 import ru.astrainteractive.astramarket.command.di.CommandModule
 import ru.astrainteractive.astramarket.core.di.BukkitCoreModule
+import ru.astrainteractive.astramarket.data.dao.market.model.MarketSlot
+import ru.astrainteractive.astramarket.data.dao.market.util.toPlayersAndSlots
 import ru.astrainteractive.astramarket.data.exposed.di.ExposedModule
 import ru.astrainteractive.astramarket.gui.api.market.di.MarketViewModule
 import ru.astrainteractive.astramarket.gui.api.player.di.PlayersMarketViewModule
@@ -52,16 +57,20 @@ internal class RootModule(
         platformMarketDomainModule = BukkitMarketDomainModule()
     )
 
+    val skinSource: CachedSkinSource = plugin
+        .createSkinSource()
+        .toCached(pluginsDirectory = plugin.server.pluginsFolder)
+
     val playersMarketViewModule: PlayersMarketViewModule = PlayersMarketViewModule.Default(
         coreModule = coreModule,
-        marketRepository = exposedModule.marketRepository
+        marketRepository = exposedModule.marketRepository,
+        skinSource = skinSource
     )
 
     val bukkitRouterModule: BukkitRouterModule = BukkitRouterModule(
         coreModule = coreModule,
         marketViewModule = marketViewModule,
-        playersMarketViewModule = playersMarketViewModule,
-        skinSource = AutoSkinSource().toCached(coreModule.dispatchers.IO.limitedParallelism(4))
+        playersMarketViewModule = playersMarketViewModule
     )
 
     val commandModule: CommandModule = CommandModule.Default(
@@ -88,6 +97,17 @@ internal class RootModule(
     val lifecycle: Lifecycle = Lifecycle.Lambda(
         onEnable = {
             lifecycles.forEach(Lifecycle::onEnable)
+            coreModule.ioScope.launch {
+                val owners = exposedModule.marketRepository
+                    .loadSlots(isExpired = false)
+                    .map(List<MarketSlot>::toPlayersAndSlots)
+                    .getOrDefault(emptyList())
+                    .map { playerAndSlots ->
+                        SkinOwner(uuid = playerAndSlots.minecraftUUID, name = playerAndSlots.minecraftUsername)
+                    }
+                    .filter { owner -> owner.name.isNotBlank() }
+                owners.forEach { owner -> skinSource.loadSkin(owner) }
+            }
         },
         onReload = {
             Bukkit.getOnlinePlayers().forEach(Player::closeInventory)
@@ -98,6 +118,5 @@ internal class RootModule(
             HandlerList.unregisterAll(coreModule.lifecyclePlugin)
             lifecycles.forEach(Lifecycle::onDisable)
         }
-
     )
 }
