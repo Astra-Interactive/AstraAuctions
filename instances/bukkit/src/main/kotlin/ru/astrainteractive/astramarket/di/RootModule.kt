@@ -11,6 +11,7 @@ import ru.astrainteractive.astralibs.command.api.brigadier.command.PaperMultipla
 import ru.astrainteractive.astralibs.command.api.registrar.PaperCommandRegistrarContext
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.astralibs.lifecycle.LifecyclePlugin
+import ru.astrainteractive.astralibs.lifecycle.asLifecycle
 import ru.astrainteractive.astralibs.skin.api.CachedSkinSource
 import ru.astrainteractive.astralibs.skin.model.SkinOwner
 import ru.astrainteractive.astralibs.skin.util.createSkinSource
@@ -86,17 +87,16 @@ internal class RootModule(
         coreModule = coreModule
     )
 
-    private val lifecycles: List<Lifecycle>
-        get() = listOf(
-            coreModule.lifecycle,
-            exposedModule.lifecycle,
-            commandModule.lifecycle,
-            workerModule.lifecycle
-        )
+    private val childLifecycle: Lifecycle = listOf(
+        coreModule.lifecycle,
+        exposedModule.lifecycle,
+        commandModule.lifecycle,
+        workerModule.lifecycle
+    ).asLifecycle(logger = this)
 
     val lifecycle: Lifecycle = Lifecycle.Lambda(
         onEnable = {
-            lifecycles.forEach(Lifecycle::onEnable)
+            childLifecycle.onEnable()
             coreModule.ioScope.launch {
                 val owners = exposedModule.marketRepository
                     .loadSlots(isExpired = false)
@@ -111,12 +111,12 @@ internal class RootModule(
         },
         onReload = {
             Bukkit.getOnlinePlayers().forEach(Player::closeInventory)
-            lifecycles.forEach(Lifecycle::onReload)
+            childLifecycle.onReload()
         },
         onDisable = {
             Bukkit.getOnlinePlayers().forEach(Player::closeInventory)
             HandlerList.unregisterAll(coreModule.lifecyclePlugin)
-            lifecycles.forEach(Lifecycle::onDisable)
+            childLifecycle.onDisable()
         }
     )
 }

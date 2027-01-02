@@ -3,8 +3,8 @@ package ru.astrainteractive.astramarket.gui.api.market.usecase
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import ru.astrainteractive.astralibs.economy.EconomyFacade
+import ru.astrainteractive.astralibs.economy.EconomyFacadeResolver
 import ru.astrainteractive.astralibs.localization.component.LocalizableComponent
-import ru.astrainteractive.astramarket.core.economy.api.CurrencyEconomyProviderResolver
 import ru.astrainteractive.astramarket.core.settings.model.PluginConfig
 import ru.astrainteractive.astramarket.core.settings.model.PluginTranslation
 import ru.astrainteractive.astramarket.data.dao.market.api.MarketRepository
@@ -28,7 +28,7 @@ class BuyAuctionUseCase(
     private val playerInteractionBridge: PlayerInteractionBridge,
     pluginTranslationKrate: CachedKrate<PluginTranslation>,
     configKrate: CachedKrate<PluginConfig>,
-    private val economyProviderFactory: CurrencyEconomyProviderResolver,
+    private val economyFacadeResolver: EconomyFacadeResolver,
 ) : Logger by JUtiltLogger("AstraMarket-BuyAuctionUseCase") {
     private val config by configKrate
     private val translation by pluginTranslationKrate
@@ -108,7 +108,7 @@ class BuyAuctionUseCase(
     }
 
     private suspend fun buy(auction: MarketSlot, playerUUID: UUID): Boolean {
-        val economyProvider = economyProviderFactory.findDefault() ?: return false
+        val economyProvider = economyFacadeResolver.resolve(config.auction.currencyId) ?: return false
         val ownerUUID = UUID.fromString(auction.minecraftUuid)
         val storedAuction = marketRepository.loadSlot(auction.id)
             .getOrElse { return fail(playerUUID) { translation.error.database } }

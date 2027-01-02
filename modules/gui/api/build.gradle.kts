@@ -11,15 +11,16 @@ dependencies {
     implementation(libs.klibs.mikro.core)
     implementation(libs.klibs.mikro.extensions)
     implementation(libs.kotlin.coroutines.core)
+    implementation(libs.minecraft.astralibs.command)
     implementation(libs.minecraft.astralibs.core)
     implementation(libs.minecraft.astralibs.skin.bukkit)
     implementation(projects.modules.data.dao)
     implementation(projects.modules.core)
 
     testImplementation(libs.kotlin.coroutines.test)
+    testImplementation(libs.minecraft.astralibs.test.fixtures)
     testImplementation(libs.minecraft.kyori.api)
     testImplementation(libs.tests.kotlin.test)
-    testImplementation(testFixtures(projects.modules.core))
     testImplementation(testFixtures(projects.modules.data.dao))
 }
 

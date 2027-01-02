@@ -29,7 +29,7 @@ interface MarketViewDomainModule {
             BuyAuctionUseCase(
                 pluginTranslationKrate = coreModule.pluginTranslationKrate,
                 configKrate = coreModule.configKrate,
-                economyProviderFactory = coreModule.economyProviderFactory,
+                economyFacadeResolver = coreModule.economyFacadeResolver,
                 auctionsBridge = marketDataModule.auctionBridge,
                 playerInteractionBridge = marketDataModule.playerInteractionBridge,
                 marketRepository = marketRepository
