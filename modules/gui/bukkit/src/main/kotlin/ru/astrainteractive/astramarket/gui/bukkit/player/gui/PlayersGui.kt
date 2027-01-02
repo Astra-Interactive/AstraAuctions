@@ -20,8 +20,6 @@ import ru.astrainteractive.astralibs.menu.paginator.model.isFirstPage
 import ru.astrainteractive.astralibs.menu.paginator.model.isLastPage
 import ru.astrainteractive.astralibs.menu.slot.InventorySlot
 import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
-import ru.astrainteractive.astralibs.skin.api.MenuSkinBinder
-import ru.astrainteractive.astralibs.skin.model.SkinOwner
 import ru.astrainteractive.astramarket.gui.api.player.component.PlayersMarketComponent
 import ru.astrainteractive.astramarket.gui.api.router.api.GuiRouter
 import ru.astrainteractive.astramarket.gui.bukkit.context.api.ButtonContext
@@ -37,7 +35,6 @@ import ru.astrainteractive.astramarket.gui.bukkit.slot.slotsType
 import ru.astrainteractive.astramarket.gui.bukkit.util.auctionInventoryLayout
 import ru.astrainteractive.astramarket.gui.bukkit.util.closeInventory
 import ru.astrainteractive.astramarket.gui.bukkit.util.playSound
-import ru.astrainteractive.astramarket.gui.bukkit.util.toSkinOwner
 import ru.astrainteractive.klibs.mikro.core.coroutines.CoroutineFeature
 import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
 
@@ -47,8 +44,7 @@ internal class PlayersGui(
     private val buttonItemResolver: ButtonItemResolver,
     private val dispatchers: KotlinDispatchers,
     private val playersMarketComponent: PlayersMarketComponent,
-    private val router: GuiRouter,
-    private val skinBinder: MenuSkinBinder
+    private val router: GuiRouter
 ) : InventoryMenu() {
     private val config get() = buttonContext.config
     private val translation get() = buttonContext.pluginTranslation
@@ -131,23 +127,20 @@ internal class PlayersGui(
 
     private fun renderPlayerSlots() {
         val model = playersMarketComponent.model.value
-        val filteredPlayers = model.playersAndSlots.filter { playerAndSlots ->
-            playerAndSlots.slots.any { slot -> slot.expired == model.isExpired }
+        val filteredPlayers = model.playersAndSlots.filter { item ->
+            item.playerAndSlots.slots.any { slot -> slot.expired == model.isExpired }
         }
-        val headSlots = mutableMapOf<Int, SkinOwner>()
         var itemIndex = 0
         val playerSlots = inventoryMap.mapSlotsNotNull(AuctionSlotKey.AUCTION_ITEM) { slotIndex ->
             val index = paginator.context.indexOfSlot(itemIndex)
             itemIndex++
-            val items = filteredPlayers.getOrNull(index) ?: return@mapSlotsNotNull null
-            val owner = items.toSkinOwner()
-            val skin = skinBinder.findCached(owner.uuid)
-            headSlots[slotIndex] = owner
+            val itemWithSkin = filteredPlayers.getOrNull(index) ?: return@mapSlotsNotNull null
+            val items = itemWithSkin.playerAndSlots
             buttonContext.playerItem(
                 playerAndSlots = items,
                 index = slotIndex,
                 isExpired = model.isExpired,
-                skin = skin,
+                skin = itemWithSkin.skin,
                 click = {
                     val route = GuiRouter.Route.Slots(
                         inventoryOwner = inventoryOwner,
@@ -159,14 +152,13 @@ internal class PlayersGui(
             )
         }
         setInventorySlot(playerSlots)
-        skinBinder.updateSlots(this, headSlots)
     }
 
     private fun updatePageContext(model: PlayersMarketComponent.Model) {
         paginator.update { paginatorContext ->
             paginatorContext.copy(
-                maxItems = model.playersAndSlots.count { playerAndSlots ->
-                    playerAndSlots.slots.any { slot -> slot.expired == model.isExpired }
+                maxItems = model.playersAndSlots.count { item ->
+                    item.playerAndSlots.slots.any { slot -> slot.expired == model.isExpired }
                 }
             )
         }
@@ -189,8 +181,6 @@ internal class PlayersGui(
     }
 
     override fun onInventoryOpenEvent(e: InventoryOpenEvent) {
-        skinBinder.attach(this)
-
         playersMarketComponent.model
             .onEach(::updatePageContext)
             .onEach { withContext(dispatchers.Main) { render() } }

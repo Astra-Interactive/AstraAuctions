@@ -11,8 +11,10 @@ import ru.astrainteractive.astralibs.command.api.brigadier.command.PaperMultipla
 import ru.astrainteractive.astralibs.command.api.registrar.PaperCommandRegistrarContext
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.astralibs.lifecycle.LifecyclePlugin
-import ru.astrainteractive.astralibs.skin.di.BukkitSkinModule
+import ru.astrainteractive.astralibs.skin.api.CachedSkinSource
 import ru.astrainteractive.astralibs.skin.model.SkinOwner
+import ru.astrainteractive.astralibs.skin.util.createSkinSource
+import ru.astrainteractive.astralibs.skin.util.toCached
 import ru.astrainteractive.astramarket.command.di.CommandModule
 import ru.astrainteractive.astramarket.core.di.BukkitCoreModule
 import ru.astrainteractive.astramarket.data.dao.market.model.MarketSlot
@@ -55,18 +57,20 @@ internal class RootModule(
         platformMarketDomainModule = BukkitMarketDomainModule()
     )
 
+    val skinSource: CachedSkinSource = plugin
+        .createSkinSource()
+        .toCached(pluginsDirectory = plugin.server.pluginsFolder)
+
     val playersMarketViewModule: PlayersMarketViewModule = PlayersMarketViewModule.Default(
         coreModule = coreModule,
-        marketRepository = exposedModule.marketRepository
+        marketRepository = exposedModule.marketRepository,
+        skinSource = skinSource
     )
-
-    val skinModule: BukkitSkinModule = BukkitSkinModule(plugin = plugin, ioDispatcher = coreModule.dispatchers.IO)
 
     val bukkitRouterModule: BukkitRouterModule = BukkitRouterModule(
         coreModule = coreModule,
         marketViewModule = marketViewModule,
-        playersMarketViewModule = playersMarketViewModule,
-        menuSkinBinderFactory = skinModule.menuSkinBinderFactory
+        playersMarketViewModule = playersMarketViewModule
     )
 
     val commandModule: CommandModule = CommandModule.Default(
@@ -86,7 +90,6 @@ internal class RootModule(
         get() = listOf(
             coreModule.lifecycle,
             exposedModule.lifecycle,
-            skinModule.lifecycle,
             commandModule.lifecycle,
             workerModule.lifecycle
         )
@@ -103,9 +106,7 @@ internal class RootModule(
                         SkinOwner(uuid = playerAndSlots.minecraftUUID, name = playerAndSlots.minecraftUsername)
                     }
                     .filter { owner -> owner.name.isNotBlank() }
-                if (owners.isNotEmpty()) {
-                    skinModule.skinRepository.warmUp(owners)
-                }
+                owners.forEach { owner -> skinSource.loadSkin(owner) }
             }
         },
         onReload = {
@@ -117,6 +118,5 @@ internal class RootModule(
             HandlerList.unregisterAll(coreModule.lifecyclePlugin)
             lifecycles.forEach(Lifecycle::onDisable)
         }
-
     )
 }
