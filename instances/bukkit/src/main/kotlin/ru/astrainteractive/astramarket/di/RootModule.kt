@@ -13,7 +13,7 @@ import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.astralibs.lifecycle.LifecyclePlugin
 import ru.astrainteractive.astralibs.skin.api.SkinRepository
 import ru.astrainteractive.astralibs.skin.model.SkinOwner
-import ru.astrainteractive.astralibs.skin.repository.createBukkitSkinRepository
+import ru.astrainteractive.astralibs.skin.repository.BukkitSkinRepositoryFactory
 import ru.astrainteractive.astramarket.command.di.CommandModule
 import ru.astrainteractive.astramarket.core.di.BukkitCoreModule
 import ru.astrainteractive.astramarket.data.dao.market.model.MarketSlot
@@ -61,10 +61,9 @@ internal class RootModule(
         marketRepository = exposedModule.marketRepository
     )
 
-    val skinRepository: SkinRepository = createBukkitSkinRepository(
-        plugin = plugin,
-        ioDispatcher = coreModule.dispatchers.IO
-    )
+    private val skinFactory = BukkitSkinRepositoryFactory(plugin = plugin, ioDispatcher = coreModule.dispatchers.IO)
+
+    val skinRepository: SkinRepository = skinFactory.create()
 
     val bukkitRouterModule: BukkitRouterModule = BukkitRouterModule(
         coreModule = coreModule,
